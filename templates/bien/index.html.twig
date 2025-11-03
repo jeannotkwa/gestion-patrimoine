@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des biens immobiliers
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+	<style>
+		#map {
+			height: 400px;
+			width: 100%;
+			margin-bottom: 2rem;
+		}
+	</style>
+{% endblock %}
+
+{% block content %}
+	<div class="container-fluid">
+		<div class="d-sm-flex align-items-center justify-content-between mb-4">
+			<h1 class="h3 mb-0">Liste des biens immobiliers</h1>
+			<a href="{{ path('app_biens_new') }}" class="btn btn-sm btn-success">
+				<i class="fas fa-plus"></i>
+				Ajouter un bien
+			</a>
+		</div>
+
+		{% if biens is empty %}
+			<div class="alert alert-info text-center">
+				<i class="fas fa-info-circle"></i>
+				Aucun bien n’a encore été enregistré.
+			</div>
+		{% else %}
+
+			{# ---------------- Statistiques ---------------- #}
+			<div class="row mb-4">
+				<div class="col-md-3">
+					<div class="card text-white bg-primary mb-3">
+						<div class="card-body text-center">
+							<h5 class="card-title">Total Biens</h5>
+							<p class="card-text fs-4">{{ biens|length }}</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card text-white bg-success mb-3">
+						<div class="card-body text-center">
+							<h5 class="card-title">Disponibles</h5>
+							<p class="card-text fs-4">{{ biens|filter(b => b.disponible)|length }}</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card text-white bg-danger mb-3">
+						<div class="card-body text-center">
+							<h5 class="card-title">Non disponibles</h5>
+							<p class="card-text fs-4">{{ biens|filter(b => not b.disponible)|length }}</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card text-white bg-info mb-3">
+						<div class="card-body text-center">
+							<h5 class="card-title">Valeur totale (€)</h5>
+							<p class="card-text fs-4">
+								{{ biens|map(b => b.valeurEstimee ?: 0)|reduce((carry, item) => carry + item, 0)|number_format(2, ',', ' ') }}
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{# ---------------- Carte Leaflet ---------------- #}
+			<div id="map"></div>
+
+			{# ---------------- Tableau des biens ---------------- #}
+			<div class="card shadow-sm">
+				<div class="card-header bg-primary text-white">
+					<h5 class="card-title mb-0">
+						<i class="fas fa-building"></i>
+						Tableau des biens enregistrés
+					</h5>
+				</div>
+				<div class="card-body table-responsive">
+					<table class="table table-bordered table-hover align-middle">
+						<thead class="table-light text-center">
+							<tr>
+								<th>#</th>
+								<th>Titre</th>
+								<th>Référence cadastrale</th>
+								<th>Surface</th>
+								<th>Valeur estimée (€)</th>
+								<th>Loyer mensuel (€)</th>
+								<th>État</th>
+								<th>Disponibilité</th>
+								<th>Date d’achat</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for bien in biens %}
+								<tr>
+									<td class="text-center">{{ loop.index }}</td>
+									<td>{{ bien.titre }}</td>
+									<td>{{ bien.referenceCadastrale ?: '-' }}</td>
+									<td class="text-end">{{ bien.surface ? bien.surface ~ ' m²' : '-' }}</td>
+									<td class="text-end">{{ bien.valeurEstimee ? bien.valeurEstimee|number_format(2, ',', ' ') : '-' }}</td>
+									<td class="text-end">{{ bien.loyerMensuel ? bien.loyerMensuel|number_format(2, ',', ' ') : '-' }}</td>
+									<td class="text-center">
+										{% if bien.etat %}
+											<span class="badge bg-{{ bien.etat == 'neuf' ? 'success' : (bien.etat == 'excellent' ? 'primary' : (bien.etat == 'bon' ? 'info' : 'warning')) }}">
+												{{ bien.etat|capitalize }}
+											</span>
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td class="text-center">
+										{% if bien.disponible %}
+											<span class="badge bg-success">Oui</span>
+										{% else %}
+											<span class="badge bg-danger">Non</span>
+										{% endif %}
+									</td>
+									<td class="text-center">
+										{{ bien.dateAchat ? bien.dateAchat|date('d/m/Y') : '-' }}
+									</td>
+									<td class="text-center">
+    <div class="btn-group" role="group">
+        <a href="{{ path('app_biens_show', {'id': bien.id}) }}" class="btn btn-sm btn-info text-white" title="Voir">
+            <i class="fas fa-eye"></i>
+        </a>
+        <a href="{{ path('app_biens_edit', {'id': bien.id}) }}" class="btn btn-sm btn-warning" title="Modifier">
+            <i class="fas fa-edit"></i>
+        </a>
+        <a href="{{ path('app_biens_manage', {'id': bien.id}) }}" class="btn btn-sm btn-primary" title="Gérer">
+            <i class="fas fa-cogs"></i>
+        </a>
+        <form method="post" action="{{ path('app_biens_delete', {'id': bien.id}) }}" 
+              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce bien ?');" 
+              style="display:inline;">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ bien.id) }}">
+            <button class="btn btn-sm btn-danger" title="Supprimer">
+                <i class="fas fa-trash"></i>
+            </button>
+        </form>
+    </div>
+</td>
+
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		{% endif %}
+	</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<script>
+		var map = L.map('map').setView([
+0, 0
+], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+
+var markers = [];{% for bien in biens %}
+{% if bien.latitude is not null and bien.longitude is not null %}
+var marker = L.marker([{{ bien.latitude }}, {{ bien.longitude }}]).addTo(map).bindPopup('<b> {{ bien.titre|e }}</b><br> {{ bien.adresseComplete|e }}');
+markers.push(marker);{% endif %}
+{% endfor %}
+
+if (markers.length > 0) {
+var group = L.featureGroup(markers);
+map.fitBounds(group.getBounds().pad(0.1));
+}
+	</script>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ action == 'new' ? 'Nouvelle' : 'Modifier' }} Occupation - {{ bien.titre }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .form-section h6 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .agent-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_index') }}">
+                            <i class="fas fa-building"></i> Sites
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_show', {'id': site.id}) }}">{{ site.nom }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}">Gestion des Biens</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ action == 'new' ? 'Nouvelle' : 'Modifier' }} Occupation</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-users text-primary"></i>
+                {{ action == 'new' ? 'Nouvelle' : 'Modifier' }} Occupation
+                <small class="text-muted">- {{ bien.titre }}</small>
+            </h1>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Retour aux Occupations
+            </a>
+            <a href="{{ path('app_sites_show', {'id': site.id}) }}" class="btn btn-outline-info">
+                <i class="fas fa-building"></i> Voir le Site
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-edit"></i>
+                        {{ action == 'new' ? 'Créer' : 'Modifier' }} une Occupation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ path('app_occupations_' ~ action, {'siteId': site.id, 'bienId': bien.id, 'id': occupation.id ?? 0}) }}">
+                        <div class="form-section">
+                            <h6><i class="fas fa-info-circle"></i> Informations générales</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="identite_occupant" class="form-label">Identité de l'occupant *</label>
+                                        <input type="text" class="form-control" id="identite_occupant" name="identite_occupant"
+                                               value="{{ occupation.identiteOccupant ?? '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="statut_occupant" class="form-label">Statut de l'occupant *</label>
+                                        <select class="form-select" id="statut_occupant" name="statut_occupant" required onchange="toggleAgentFields(this.value)">
+                                            <option value="">Sélectionner...</option>
+                                            <option value="agent" {{ occupation.statutOccupant == 'agent' ? 'selected' : '' }}>Agent</option>
+                                            <option value="locataire" {{ occupation.statutOccupant == 'locataire' ? 'selected' : '' }}>Locataire</option>
+                                            <option value="proprietaire" {{ occupation.statutOccupant == 'proprietaire' ? 'selected' : '' }}>Propriétaire</option>
+                                            <option value="vacant" {{ occupation.statutOccupant == 'vacant' ? 'selected' : '' }}>Vacant</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="usage" class="form-label">Usage</label>
+                                        <input type="text" class="form-control" id="usage" name="usage"
+                                               value="{{ occupation.usage ?? '' }}" placeholder="Usage du bien...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h6><i class="fas fa-calendar"></i> Période d'occupation</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="date_debut_occupation" class="form-label">Date de début *</label>
+                                        <input type="date" class="form-control" id="date_debut_occupation" name="date_debut_occupation"
+                                               value="{{ occupation.dateDebutOccupation ? occupation.dateDebutOccupation|date('Y-m-d') : '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="date_fin_occupation" class="form-label">Date de fin</label>
+                                        <input type="date" class="form-control" id="date_fin_occupation" name="date_fin_occupation"
+                                               value="{{ occupation.dateFinOccupation ? occupation.dateFinOccupation|date('Y-m-d') : '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h6><i class="fas fa-file-alt"></i> Références</h6>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="reference_pv_etat_lieux" class="form-label">Référence PV état des lieux</label>
+                                        <input type="text" class="form-control" id="reference_pv_etat_lieux" name="reference_pv_etat_lieux"
+                                               value="{{ occupation.referencePvEtatLieux ?? '' }}" placeholder="Référence du procès-verbal...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Champs spécifiques aux agents -->
+                        <div id="agentFields" style="display: {{ occupation.statutOccupant == 'agent' ? 'block' : 'none' }};">
+                            <div class="agent-info">
+                                <h6><i class="fas fa-user-tie"></i> Informations Agent</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="date_naissance_agent" class="form-label">Date de naissance</label>
+                                            <input type="date" class="form-control" id="date_naissance_agent" name="date_naissance_agent"
+                                                   value="{{ occupation.dateNaissanceAgent ? occupation.dateNaissanceAgent|date('Y-m-d') : '' }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="reference_autorisation_occupation" class="form-label">Référence autorisation d'occupation</label>
+                                            <input type="text" class="form-control" id="reference_autorisation_occupation" name="reference_autorisation_occupation"
+                                                   value="{{ occupation.referenceAutorisationOccupation ?? '' }}" placeholder="Référence de l'autorisation...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Champs spécifiques aux locataires -->
+                        <div id="locataireFields" style="display: {{ occupation.statutOccupant == 'locataire' ? 'block' : 'none' }};">
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-home"></i> Informations Locataire</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="montant_loyer" class="form-label">Montant du loyer</label>
+                                            <input type="number" step="0.01" class="form-control" id="montant_loyer" name="montant_loyer"
+                                                   value="{{ occupation.montantLoyer ?? '' }}" placeholder="0.00">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="duree_contrat_mois" class="form-label">Durée du contrat (mois)</label>
+                                            <input type="number" class="form-control" id="duree_contrat_mois" name="duree_contrat_mois"
+                                                   value="{{ occupation.dureeContratMois ?? '' }}" placeholder="12">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="reference_contrat" class="form-label">Référence du contrat</label>
+                                            <input type="text" class="form-control" id="reference_contrat" name="reference_contrat"
+                                                   value="{{ occupation.referenceContrat ?? '' }}" placeholder="Référence du contrat...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h6><i class="fas fa-comment"></i> Observations</h6>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="observations" class="form-label">Observations</label>
+                                        <textarea class="form-control" id="observations" name="observations" rows="4"
+                                                  placeholder="Observations éventuelles...">{{ occupation.observations ?? '' }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    {{ action == 'new' ? 'Créer' : 'Modifier' }} l'occupation
+                                </button>
+                                <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Informations du Bien
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Titre:</strong> {{ bien.titre }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Adresse:</strong> {{ bien.adresseComplete }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Surface:</strong> {{ bien.surface ? bien.surface ~ ' m²' : 'Non renseignée' }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Type:</strong> {{ bien.type ? bien.type.libelle : 'Non défini' }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Site:</strong> {{ site.nom }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAgentFields(statut) {
+    const agentFields = document.getElementById('agentFields');
+    const locataireFields = document.getElementById('locataireFields');
+
+    if (statut === 'agent') {
+        agentFields.style.display = 'block';
+        locataireFields.style.display = 'none';
+    } else if (statut === 'locataire') {
+        agentFields.style.display = 'none';
+        locataireFields.style.display = 'block';
+    } else {
+        agentFields.style.display = 'none';
+        locataireFields.style.display = 'none';
+    }
+}
+
+// Initialiser l'affichage en fonction du statut actuel
+document.addEventListener('DOMContentLoaded', function() {
+    const statutSelect = document.getElementById('statut_occupant');
+    if (statutSelect) {
+        toggleAgentFields(statutSelect.value);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ bien.titre }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">{{ bien.titre }}</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ path('app_biens_index') }}" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+                <a href="{{ path('app_biens_edit', {'id': bien.id}) }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-home"></i> Détails du bien
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Référence cadastrale:</strong></td>
+                                    <td>{{ bien.referenceCadastrale ?: 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Surface:</strong></td>
+                                    <td>{{ bien.surface ? bien.surface ~ ' m²' : 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Nombre de pièces:</strong></td>
+                                    <td>{{ bien.nombrePieces ?: 'Non renseigné' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Nombre de chambres:</strong></td>
+                                    <td>{{ bien.nombreChambres ?: 'Non renseigné' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>État:</strong></td>
+                                    <td>
+                                        {% if bien.etat %}
+                                            <span class="badge bg-{{ bien.etat == 'neuf' ? 'success' : (bien.etat == 'excellent' ? 'primary' : (bien.etat == 'bon' ? 'info' : 'warning')) }}">
+                                                {{ bien.etat|capitalize }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">Non renseigné</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Disponibilité:</strong></td>
+                                    <td>
+                                        {% if bien.disponible %}
+                                            <span class="badge bg-success">Disponible</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Non disponible</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Valeur estimée:</strong></td>
+                                    <td>{{ bien.valeurEstimee ? bien.valeurEstimee|number_format(2, ',', ' ') ~ ' €' : 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Valeur d'achat:</strong></td>
+                                    <td>{{ bien.valeurAchat ? bien.valeurAchat|number_format(2, ',', ' ') ~ ' €' : 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Date d'achat:</strong></td>
+                                    <td>{{ bien.dateAchat ? bien.dateAchat|date('d/m/Y') : 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Loyer mensuel:</strong></td>
+                                    <td>{{ bien.loyerMensuel ? bien.loyerMensuel|number_format(2, ',', ' ') ~ ' €' : 'Non renseigné' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Charges mensuelles:</strong></td>
+                                    <td>{{ bien.chargesMensuelles ? bien.chargesMensuelles|number_format(2, ',', ' ') ~ ' €' : 'Non renseignées' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Dépôt de garantie:</strong></td>
+                                    <td>{{ bien.depotGarantie ? bien.depotGarantie|number_format(2, ',', ' ') ~ ' €' : 'Non renseigné' }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if bien.description %}
+                    <div class="mt-4">
+                        <h6>Description</h6>
+                        <p>{{ bien.description|nl2br }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <h6>Adresse</h6>
+                        <p>
+                            <i class="fas fa-map-marker-alt"></i>
+                            {{ bien.adresse }}<br>
+                            {{ bien.codePostal }} {{ bien.ville }}<br>
+                            {{ bien.pays }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator"></i> Indicateurs financiers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if bien.valeurEstimee and bien.loyerMensuel %}
+                    <div class="mb-3">
+                        <label class="form-label">Rendement annuel</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ ((bien.loyerMensuel * 12) / bien.valeurEstimee * 100)|number_format(2, ',', ' ') }}" readonly>
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rentabilité mensuelle</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ (bien.loyerMensuel - (bien.valeurEstimee * 0.01))|number_format(2, ',', ' ') }}" readonly>
+                            <span class="input-group-text">€</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Les indicateurs financiers ne peuvent être calculés que si la valeur estimée et le loyer mensuel sont renseignés.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users"></i> Propriétaires
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Les informations sur les propriétaires seront affichées ici une fois la base de données entièrement configurée.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-contract"></i> Contrats associés
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Les contrats de location associés à ce bien seront affichés ici une fois la base de données entièrement configurée.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-folder"></i> Documents
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Les documents associés à ce bien seront affichés ici une fois la base de données entièrement configurée.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" method="post" action="{{ path('app_biens_delete', {'id': bien.id}) }}" style="display: none;">
+    <input type="hidden" name="_method" value="DELETE">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ bien.id) }}">
+</form>
+
+<script>
+function confirmDelete() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce bien ? Cette action est irréversible.')) {
+        document.getElementById('deleteForm').submit();
+    }
+}
+</script>
+{% endblock %}

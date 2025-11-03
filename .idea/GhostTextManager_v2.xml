@@ -1,0 +1,770 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GhostTextManager">
+    <option name="inputs">
+      <map>
+        <entry key="Ameliorer et  enrichir index.html.twig du site avec toutes les actions, ajouter, modifier, afficher, affecter un bien">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762097346072" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_biens_export_csv&quot; as such route does not exist.&quot;) in bien/index.html.twig at line 18.&#10;&lt;li&gt;&lt;a class=&quot;dropdown-item&quot; href=&quot;{{ path('app_biens_export_csv') }}&quot;&gt;CSV&lt;/a&gt;&lt;/li&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761757927942" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_contrats_export_csv&quot; as such route does not exist.&quot;) in contrat/index.html.twig at line 18.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761772649436" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_locataires_edit&quot; as such route does not exist.&quot;) in locataire/index.html.twig at line 94.&#10;&lt;a href=&quot;{{ path('app_locataires_edit', {'id': 1}) }}&quot; class=&quot;btn btn-sm btn-outline-secondary&quot;&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761771642865" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_locataires_export_csv&quot; as such route does not exist.&quot;) in locataire/index.html.twig at line 18.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761771455760" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_profile&quot; as such route does not exist.&quot;) in base_header.html.twig at line 72.&#10;&lt;li&gt;&lt;a class=&quot;dropdown-item&quot; href=&quot;{{ path('app_profile') }}&quot;&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761756443978" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_projects&quot; as such route does not exist.&quot;) in base_aside.html.twig at line 77.&#10;&lt;a href=&quot;{{ path('app_projects') }}&quot; class=&quot;menu-link&quot;&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761756771846" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_proprietaires_edit&quot; as such route does not exist.&quot;) in proprietaire/index.html.twig at line 93.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761803718931" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_revenus_edit&quot; as such route does not exist.&quot;) in revenu/index.html.twig at line 93.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761804407657" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Applique bien le template Bootstrap d'une manière professionnel">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761838380617" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Applique maintenant le theme bootstrap &quot;theme-looper&quot; qui se trouve dans publc">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761774005449" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Attempted to call an undefined method named &quot;getSite&quot; of class &quot;App\Entity\Bien&quot;.&#10;Did you mean to call &quot;getTitre&quot;?">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762103737778" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="CONTINUE">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="2.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762148089309" />
+                  <option value="1761855360612" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Chargement des données de test...&#10;❌ Erreur de base de données: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicata du champ '1' pour la clef 'proprietaire.UNIQ_A8C8F3D217B2B62'">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761755860594" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Continue">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="3.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761747474908" />
+                  <option value="1761745288937" />
+                  <option value="1761745285270" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Expected a scalar value as a 2nd argument to &quot;Symfony\Component\HttpFoundation\InputBag::get()&quot;, &quot;array&quot; given.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="4.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762148102921" />
+                  <option value="1762106549444" />
+                  <option value="1762106465881" />
+                  <option value="1762106272571" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Fais avec symfony et mysql, une application web centralisée pour la gestion et le suivi complet des actifs d'un patrimoine (principalement immobilier et mobilier), couvrant les aspects administratifs, financiers (loyers, dépenses) et légaux (propriété, baux). L'application sera divisée en six modules principaux, basés sur la structure de la base de données à savoir : Gestion des Actifs, Gestion des Entités, Contrats et Baux, Gestion Financière, Rapports et Tableau de Bord, Gestion Documentaire. Le backend doit exposer des endpoints RESTful pour la communication avec le frontend et pour d'éventuelles intégrations futures.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761721033139" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Invalid credentials.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761843473771" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="L’affectation des biens doit exiger l’identité de l’occupant, usage, durée, statut, date de l’occupation, référence PV état de lieux. &#10;-&#9;Si statut = agent, préciser l’âge, référence autorisation d’occupation, année de libérer (65 ans à calculer à partir de l’année de naissance ; &#10;-&#9;Si statut = locataire préciser montant du loyer, référence du contrat, durée">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762108009578" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Neither the property &quot;dateConstruction&quot; nor one of the methods &quot;dateConstruction()&quot;, &quot;getdateConstruction()&quot;/&quot;isdateConstruction()&quot;/&quot;hasdateConstruction()&quot; or &quot;__call()&quot; exist and have public access in class &quot;App\Entity\Site&quot; in site/index.html.twig at line 261.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762100228943" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt; php bin/console doctrine:migrations:migrate&#10;&#10; WARNING! You are about to execute a migration in database &quot;gestion_patrimoine&quot; that could result in schema changes and data loss. Are you sure you wish to continue? (yes/no) [yes]:&#10; &gt; &#10;&#10;[notice] Migrating up to DoctrineMigrations\Version20240101000000&#10;[error] Migration DoctrineMigrations\Version20240101000000 failed during Execution. Error: &quot;An exception occurred while executing a query: SQLSTATE[42S01]: Base table or view already exists: 1050 La table 'user' existe déjà&quot;&#10;&#10;In ExceptionConverter.php line 47:&#10;&#10;  An exception occurred while executing a query: SQLSTATE[42S01]: Base table or view already exi  &#10;  sts: 1050 La table 'user' existe déjà&#10;&#10;&#10;In Exception.php line 24:&#10;&#10;  SQLSTATE[42S01]: Base table or view already exists: 1050 La table 'user' existe déjà  &#10;&#10;&#10;In Connection.php line 71:&#10;&#10;  SQLSTATE[42S01]: Base table or view already exists: 1050 La table 'user' existe déjà  &#10;                                                                                        &#10;&#10;doctrine:migrations:migrate [--write-sql [WRITE-SQL]] [--dry-run] [--query-time] [--allow-no-migration] [--all-or-nothing [ALL-OR-NOTHING]] [--no-all-or-nothing] [--configuration CONFIGURATION] [--em EM] [--conn CONN] [--] [&lt;version&gt;]&#10;&#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761746423325" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="S E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt; php bin/console cache:clear&#10;&#10; // Clearing the cache for the dev environment with debug true&#10;&#10;&#10;In Loader.php line 67:&#10;&#10;  Cannot load resource &quot;../src/Controller/&quot;. Make sure there is a loader supporting the &quot;annotat  &#10;  ion&quot; type.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761743075722" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="The block 'body' has already been defined line 24 in base.html.twig at line 31.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761894622860" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="The block 'body' has already been defined line 25 in base.html.twig at line 32.&#10;{% block body %}{% endblock %}">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="3.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761837863217" />
+                  <option value="1761837689375" />
+                  <option value="1761837121587" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="The block 'body' has already been defined line 28 in base.html.twig at line 35.&#10;{% block body %}{% endblock %}">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761891148834" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="The block 'title' has already been defined line 6 in base_auth.html.twig at line 36.&#10;&#10;&lt;title&gt;{% block title %}Gestion de Patrimoine{% endblock %}&lt;/title&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761843344261" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unable to find template &quot;bien/new.html.twig&quot; (looked into: E:\Projet Gestion du Patrimoine\gestion-patrimoine/templates, E:\Projet Gestion du Patrimoine\gestion-patrimoine\vendor\symfony\twig-bridge/Resources/views/Form).">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761766893849" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unable to find template &quot;contrat/new.html.twig&quot; (looked into: E:\Projet Gestion du Patrimoine\gestion-patrimoine/templates, E:\Projet Gestion du Patrimoine\gestion-patrimoine\vendor\symfony\twig-bridge/Resources/views/Form).&#10;An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_revenus_export_csv&quot; as such route does not exist.&quot;) in revenu/index.html.twig at line 18.&#10;An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_depenses_export_csv&quot; as such route does not exist.&quot;) in depense/index.html.twig at line 18.&#10;An exception has been thrown during the rendering of a template (&quot;Unable to generate a URL for the named route &quot;app_documents_export_csv&quot; as such route does not exist.&quot;) in document/index.html.twig at line 18.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761773312635" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unable to find template &quot;locataire/new.html.twig&quot; (looked into: E:\Projet Gestion du Patrimoine\gestion-patrimoine/templates, E:\Projet Gestion du Patrimoine\gestion-patrimoine\vendor\symfony\twig-bridge/Resources/views/Form).">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761772169497" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unable to find template &quot;proprietaire/new.html.twig&quot; (looked into: E:\Projet Gestion du Patrimoine\gestion-patrimoine/templates, E:\Projet Gestion du Patrimoine\gestion-patrimoine\vendor\symfony\twig-bridge/Resources/views/Form).">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761768648121" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unclosed '[' does not match '}'">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761901587166" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Unknown &quot;values&quot; filter in dashboard/index.html.twig at line 191.&#10;data: {{ performance.evolutionMensuelle.revenus|values|json_encode|raw }},">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761756212504" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Variable &quot;bien&quot; does not exist in site/manage_biens.html.twig at line 79.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762114290054" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Variable &quot;document&quot; does not exist in proprietaire/new.html.twig at line 172.&#10;{% if document.getElementById('type_propriete').value == 'societe' or document.getElementById('type_propriete').value == 'sci' %}">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761770757238" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Variable &quot;form&quot; does not exist in proprietaire/new.html.twig at line 172.&#10;{% if form.vars.value.type_propriete == 'societe' or form.vars.value.type_propriete == 'sci' %}">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761769087255" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="Variable &quot;type_propriete&quot; does not exist in proprietaire/new.html.twig at line 172.&#10;{% if type_propriete == 'societe' or type_propriete == 'sci' %}">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761770988715" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="améliore la base.twig pour bien afficher toutes les pages.twig">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761895340024" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="ceci  http://localhost:8000/login doit me rediriger ver le page login">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761842637422" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="ceci http://localhost:8000/ ouvre la page pardefaut de symfony au lieu de la page login">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761753620497" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="ces accès admin@&lt;file_name&gt; Invalid credentials.">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761755545257" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="completer tous les fichiers manquants, les pages twig. que tout soit fonctionnel et prêt à l'emploi. ensuite donne moi les commande necessaire pour utiliser ce code">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761737664055" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="continue">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="18.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1762111529092" />
+                  <option value="1761888045235" />
+                  <option value="1761859313813" />
+                  <option value="1761859242967" />
+                  <option value="1761845570911" />
+                  <option value="1761842013671" />
+                  <option value="1761836192615" />
+                  <option value="1761801760543" />
+                  <option value="1761769571357" />
+                  <option value="1761757513666" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="continue de corriger">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761757597069" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corrige l'affichage tu tableau de bord et aussi que le données provienne de la base de données">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761843952422" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger car thème n'est pas bien appliqué, ca ne s'affiche pas bien.&#10;le menu dois être à lateral gauche">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761801281821" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger ceci :">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761743551138" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger ceci : &#10;Executing script cache:clear [KO]&#10; [KO]&#10;Script cache:clear returned with error code 1&#10;!!&#10;!!  In ArrayNode.php line 304:&#10;!!                                                                                                 &#10;                                                                                                   &#10;!!    Unrecognized option &quot;jwt&quot; under &quot;security.firewalls.api&quot;. Available options are &quot;access_denied                                                                                                  &#10;!!    _handler&quot;, &quot;access_denied_url&quot;, &quot;access_token&quot;, &quot;context&quot;, &quot;custom_authenticators&quot;, &quot;entry_poi                                                                                                  &#10;!!    nt&quot;, &quot;form_login&quot;, &quot;form_login_ldap&quot;, &quot;host&quot;, &quot;http_basic&quot;, &quot;http_basic_ldap&quot;, &quot;json_login&quot;, &quot;                                                                                                  &#10;!!    json_login_ldap&quot;, &quot;lazy&quot;, &quot;login_link&quot;, &quot;login_throttling&quot;, &quot;logout&quot;, &quot;methods&quot;, &quot;pattern&quot;, &quot;p                                                                                                  &#10;!!    rovider&quot;, &quot;remember_me&quot;, &quot;remote_user&quot;, &quot;request_matcher&quot;, &quot;required_badges&quot;, &quot;security&quot;, &quot;sta&#10;!!    teless&quot;, &quot;switch_user&quot;, &quot;user_checker&quot;, &quot;x509&quot;.                                              &#10;&#10;!!                                                                                                 &#10;&#10;!!&#10;!!&#10;Script @&lt;file_name&gt;&#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761742135202" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger ceci : &#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt; php bin/console doctrine:migrations:migrate&#10;&#10; WARNING! You are about to execute a migration in database &quot;gestion_patrimoine&quot; that could result in schema changes and data loss. Are you sure you wish to continue? (yes/no) [yes]:&#10; &gt;&#10;&#10;[notice] Migrating up to DoctrineMigrations\Version20240101000000&#10;[error] Migration DoctrineMigrations\Version20240101000000 failed during Execution. Error: &quot;An exception occurred while executing a query: SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'existe pas&quot;                                                      &#10;&#10;In ExceptionConverter.php line 51:&#10;                                                                                                   &#10;  An exception occurred while executing a query: SQLSTATE[42S02]: Base table or view not found:    &#10;  1146 La table 'gestion_patrimoine.category' n'existe pas                                         &#10;                                                                                                   &#10;&#10;In Exception.php line 24:&#10;                                                                                                   &#10;  SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'e   &#10;  xiste pas                                                                                        &#10;                                                                                                   &#10;&#10;In Connection.php line 71:&#10;                                                                                                   &#10;  SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'e   &#10;  xiste pas                                                                                        &#10;                                                                                                   &#10;&#10;doctrine:migrations:migrate [--write-sql [WRITE-SQL]] [--dry-run] [--query-time] [--allow-no-migration] [--all-or-nothing [ALL-OR-NOTHING]] [--no-all-or-nothing] [--configuration CONFIGURATION] [--em EM] [--conn CONN] [--] [&lt;version&gt;]&#10;&#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761743818855" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger ceci et creer aussi les données de test pour s'assurer du bon fonctionnement du système  :&#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt; php bin/console doctrine:migrations:migrate&#10;&#10; WARNING! You are about to execute a migration in database &quot;gestion_patrimoine&quot; that could result in schema changes and data loss. Are you sure you wish to continue? (yes/no) [yes]:&#10; &gt;&#10;&#10;[notice] Migrating up to DoctrineMigrations\Version20240101000000&#10;[error] Migration DoctrineMigrations\Version20240101000000 failed during Execution. Error: &quot;An exception occurred while executing a query: SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'existe pas&quot;                                                      &#10;&#10;In ExceptionConverter.php line 51:&#10;                                                                                                   &#10;  An exception occurred while executing a query: SQLSTATE[42S02]: Base table or view not found:    &#10;  1146 La table 'gestion_patrimoine.category' n'existe pas                                         &#10;                                                                                                   &#10;&#10;In Exception.php line 24:&#10;                                                                                                   &#10;  SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'e   &#10;  xiste pas                                                                                        &#10;                                                                                                   &#10;&#10;In Connection.php line 71:&#10;                                                                                                   &#10;  SQLSTATE[42S02]: Base table or view not found: 1146 La table 'gestion_patrimoine.category' n'e   &#10;  xiste pas                                                                                        &#10;                                                                                                   &#10;&#10;doctrine:migrations:migrate [--write-sql [WRITE-SQL]] [--dry-run] [--query-time] [--allow-no-migration] [--all-or-nothing [ALL-OR-NOTHING]] [--no-all-or-nothing] [--configuration CONFIGURATION] [--em EM] [--conn CONN] [--] [&lt;version&gt;]&#10;&#10;PS E:\Projet Gestion du Patrimoine\gestion-patrimoine&gt;">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761744510055" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger l'apparence et la présentation ne sont  pas bonne">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761775350477" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger tou le probleme pour brendre le système  operationel">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761856580948" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="corriger toutes les erreurs &#10;Variable &quot;type_propriete&quot; does not exist in proprietaire/new.html.twig at line 172. et completer les templates twig manquants">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761769838583" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="j'ai supprimé tous les fichiers de migration tu peux reprendre le tous pour eviter les erreurs  et continuer d'autres taches">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761751410917" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="la page login ne s'affiche pas">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761842976034" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="la presentation et application du template n'est pas professionnel">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761847550438" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="les pages twig doivent être au milieux de la page à droite de base.aside.html.twig (menu) et non en bas du menu">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761836910473" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="pourquoi la liste de bien ne se  charge pas ?&#10;corrige aussi ceci  : Unclosed '[' does not match '}'">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761907434551" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="pourquoi les bouton enregistrer   n'insert pas dans la base">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761897835906" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="syntax error, unexpected token &quot;\&quot;, expecting &quot;class&quot;&#10; $reader = new \\CrEOF\\Spatial\\Util\\WKTReader();">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761901356318" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="tu as tout abimé">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761893588945" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="tu n'as pas bien utiliser le template Bootstrap. les pages ne s'affichent plus bien. corriger tout d'une manière professionnel">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761888294156" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+        <entry key="y a que cette page qui s'affiche bein http://localhost:8000/biens/new. corrige tous  les restes stp">
+          <value>
+            <GhostTextMetaData>
+              <option name="count" value="1.0" />
+              <option name="timestamps">
+                <list>
+                  <option value="1761892999426" />
+                </list>
+              </option>
+            </GhostTextMetaData>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

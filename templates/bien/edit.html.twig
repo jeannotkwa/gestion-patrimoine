@@ -1,0 +1,227 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un Bien{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Modifier un Bien</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ path('app_biens_index') }}" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+                <a href="{{ path('app_biens_show', {'id': bien.id}) }}" class="btn btn-sm btn-info">
+                    <i class="fas fa-eye"></i> Voir
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-home"></i> Modifier les informations du bien
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="titre" class="form-label">Titre *</label>
+                                <input type="text" class="form-control" id="titre" name="titre" value="{{ bien.titre }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="reference_cadastrale" class="form-label">Référence cadastrale</label>
+                                <input type="text" class="form-control" id="reference_cadastrale" name="reference_cadastrale" value="{{ bien.referenceCadastrale }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ bien.description }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="adresse" class="form-label">Adresse *</label>
+                                <input type="text" class="form-control" id="adresse" name="adresse" value="{{ bien.adresse }}" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="code_postal" class="form-label">Code postal *</label>
+                                <input type="text" class="form-control" id="code_postal" name="code_postal" value="{{ bien.codePostal }}" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="ville" class="form-label">Ville *</label>
+                                <input type="text" class="form-control" id="ville" name="ville" value="{{ bien.ville }}" required>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label for="pays" class="form-label">Pays</label>
+                                <input type="text" class="form-control" id="pays" name="pays" value="{{ bien.pays ?? 'France' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="surface" class="form-label">Surface (m²)</label>
+                                <input type="number" step="0.01" class="form-control" id="surface" name="surface" value="{{ bien.surface }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="nombre_pieces" class="form-label">Nombre de pièces</label>
+                                <input type="number" class="form-control" id="nombre_pieces" name="nombre_pieces" value="{{ bien.nombrePieces }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="nombre_chambres" class="form-label">Nombre de chambres</label>
+                                <input type="number" class="form-control" id="nombre_chambres" name="nombre_chambres" value="{{ bien.nombreChambres }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="etat" class="form-label">État</label>
+                                <select class="form-select" id="etat" name="etat">
+                                    <option value="">Sélectionner...</option>
+                                    <option value="neuf" {{ bien.etat == 'neuf' ? 'selected' }}>Neuf</option>
+                                    <option value="excellent" {{ bien.etat == 'excellent' ? 'selected' }}>Excellent</option>
+                                    <option value="bon" {{ bien.etat == 'bon' ? 'selected' }}>Bon</option>
+                                    <option value="moyen" {{ bien.etat == 'moyen' ? 'selected' }}>Moyen</option>
+                                    <option value="a_renover" {{ bien.etat == 'a_renover' ? 'selected' }}>À rénover</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="valeur_estimee" class="form-label">Valeur estimée (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="valeur_estimee" name="valeur_estimee" value="{{ bien.valeurEstimee }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="valeur_achat" class="form-label">Valeur d'achat (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="valeur_achat" name="valeur_achat" value="{{ bien.valeurAchat }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="date_achat" class="form-label">Date d'achat</label>
+                                <input type="date" class="form-control" id="date_achat" name="date_achat" value="{{ bien.dateAchat ? bien.dateAchat|date('Y-m-d') : '' }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="disponible" class="form-label">Disponible</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="disponible" name="disponible" {{ bien.disponible ? 'checked' }}>
+                                    <label class="form-check-label" for="disponible">Oui</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="loyer_mensuel" class="form-label">Loyer mensuel (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="loyer_mensuel" name="loyer_mensuel" value="{{ bien.loyerMensuel }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="charges_mensuelles" class="form-label">Charges mensuelles (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="charges_mensuelles" name="charges_mensuelles" value="{{ bien.chargesMensuelles }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="depot_garantie" class="form-label">Dépôt de garantie (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="depot_garantie" name="depot_garantie" value="{{ bien.depotGarantie }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer les modifications
+                                </button>
+                                <a href="{{ path('app_biens_show', {'id': bien.id}) }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Informations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb"></i> Conseils</h6>
+                        <ul class="mb-0">
+                            <li>Les champs marqués d'un astérisque (*) sont obligatoires</li>
+                            <li>Vérifiez que toutes les informations sont correctes avant de sauvegarder</li>
+                            <li>Les modifications seront immédiatement visibles dans l'application</li>
+                        </ul>
+                    </div>
+
+                    <h6>Historique</h6>
+                    <div class="small text-muted">
+                        <p><strong>Créé le:</strong> {{ bien.createdAt|date('d/m/Y H:i') }}</p>
+                        <p><strong>Dernière modification:</strong> {{ bien.updatedAt|date('d/m/Y H:i') }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator"></i> Calcul rapide
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Rendement annuel estimé</label>
+                        <div class="input-group">
+                            <input type="number" step="0.01" class="form-control" id="rendement" readonly>
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rentabilité mensuelle</label>
+                        <div class="input-group">
+                            <input type="number" step="0.01" class="form-control" id="rentabilite" readonly>
+                            <span class="input-group-text">€</span>
+                        </div>
+                    </div>
+                    <small class="text-muted">Ces calculs sont automatiques basés sur le loyer et la valeur estimée</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loyerInput = document.getElementById('loyer_mensuel');
+    const valeurInput = document.getElementById('valeur_estimee');
+    const rendementInput = document.getElementById('rendement');
+    const rentabiliteInput = document.getElementById('rentabilite');
+
+    function calculerRendement() {
+        const loyer = parseFloat(loyerInput.value) || 0;
+        const valeur = parseFloat(valeurInput.value) || 0;
+
+        if (loyer > 0 && valeur > 0) {
+            const rendementAnnuel = ((loyer * 12) / valeur) * 100;
+            const rentabiliteMensuelle = loyer - (valeur * 0.01); // 1% de frais mensuels estimés
+
+            rendementInput.value = rendementAnnuel.toFixed(2);
+            rentabiliteInput.value = rentabiliteMensuelle.toFixed(2);
+        } else {
+            rendementInput.value = '';
+            rentabiliteInput.value = '';
+        }
+    }
+
+    loyerInput.addEventListener('input', calculerRendement);
+    valeurInput.addEventListener('input', calculerRendement);
+
+    // Calcul initial
+    calculerRendement();
+});
+</script>
+{% endblock %}

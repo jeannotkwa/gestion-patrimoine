@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Documents{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Liste des Documents</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ path('app_documents_new') }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter un document
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ path('app_documents_export_csv') }}">CSV</a></li>
+                    <li><a class="dropdown-item" href="{{ path('app_documents_export_pdf') }}">PDF</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Rechercher</label>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="Titre, référence...">
+                </div>
+                <div class="col-md-3">
+                    <label for="type_document" class="form-label">Type de document</label>
+                    <select class="form-select" id="type_document" name="type_document">
+                        <option value="">Tous</option>
+                        <option value="contrat">Contrat</option>
+                        <option value="identite">Pièce d'identité</option>
+                        <option value="diagnostic">Diagnostic</option>
+                        <option value="taxe">Taxe</option>
+                        <option value="assurance">Assurance</option>
+                        <option value="facture">Facture</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="statut" class="form-label">Statut</label>
+                    <select class="form-select" id="statut" name="statut">
+                        <option value="">Tous</option>
+                        <option value="valide">Valide</option>
+                        <option value="expiré">Expiré</option>
+                        <option value="en_attente">En attente</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    <a href="{{ path('app_documents_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Type</th>
+                            <th>Entité</th>
+                            <th>Date</th>
+                            <th>Expiration</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Contrat location T3 Paris</td>
+                            <td><span class="badge bg-primary">Contrat</span></td>
+                            <td>Sophie Martin</td>
+                            <td>01/01/2024</td>
+                            <td>31/12/2026</td>
+                            <td><span class="badge bg-success">Valide</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_documents_show', {'id': 1}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_documents_edit', {'id': 1}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Pièce d'identité Jean Dupont</td>
+                            <td><span class="badge bg-info">Pièce d'identité</span></td>
+                            <td>Jean Dupont</td>
+                            <td>15/12/2023</td>
+                            <td>15/12/2028</td>
+                            <td><span class="badge bg-warning">Expiré</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_documents_show', {'id': 2}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_documents_edit', {'id': 2}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>DPE Appartement Lyon</td>
+                            <td><span class="badge bg-warning">Diagnostic</span></td>
+                            <td>Thomas Petit</td>
+                            <td>20/01/2024</td>
+                            <td>20/01/2029</td>
+                            <td><span class="badge bg-success">Valide</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_documents_show', {'id': 3}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_documents_edit', {'id': 3}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Taxe foncière 2024</td>
+                            <td><span class="badge bg-danger">Taxe</span></td>
+                            <td>Jean Dupont</td>
+                            <td>15/10/2024</td>
+                            <td>-</td>
+                            <td><span class="badge bg-success">Valide</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_documents_show', {'id': 4}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_documents_edit', {'id': 4}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1">Précédent</a>
+            </li>
+            <li class="page-item active">
+                <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="#">2</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="#">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques des Occupations - {{ site.nom }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_index') }}">
+                            <i class="fas fa-building"></i> Sites
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_show', {'id': site.id}) }}">{{ site.nom }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}">Gestion des Biens</a>
+                    </li>
+                    <li class="breadcrumb-item active">Statistiques des Occupations</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-chart-bar text-primary"></i>
+                Statistiques des Occupations - {{ bien.titre }}
+            </h1>
+            <p class="text-muted mb-0">Vue d'ensemble des occupations et tendances</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Retour aux Occupations
+            </a>
+            <a href="{{ path('app_sites_show', {'id': site.id}) }}" class="btn btn-outline-info">
+                <i class="fas fa-building"></i> Voir le Site
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="stat-number">{{ stats.total|number_format(0, ',', ' ') }}</div>
+                <div class="stat-label">Total Occupations</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="stat-number">{{ stats.par_statut.agent|number_format(0, ',', ' ') }}</div>
+                <div class="stat-label">Agents</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="stat-number">{{ stats.par_statut.locataire|number_format(0, ',', ' ') }}</div>
+                <div class="stat-label">Locataires</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card text-center">
+                <div class="stat-number">{{ stats.par_statut.proprietaire|number_format(0, ',', ' ') }}</div>
+                <div class="stat-label">Propriétaires</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartition par statut -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-chart-pie"></i> Répartition par Statut
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="statutChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-users"></i> Répartition par Type d'Occupant
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="stat-number text-primary">{{ stats.par_statut.agent|number_format(0, ',', ' ') }}</div>
+                            <div class="stat-label">Agents</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-number text-success">{{ stats.par_statut.locataire|number_format(0, ',', ' ') }}</div>
+                            <div class="stat-label">Locataires</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-number text-secondary">{{ stats.par_statut.proprietaire|number_format(0, ',', ' ') }}</div>
+                            <div class="stat-label">Propriétaires</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-number text-warning">{{ stats.par_statut.vacant|number_format(0, ',', ' ') }}</div>
+                            <div class="stat-label">Vacants</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agents proches de la retraite -->
+    {% if stats.agents_proches_retraite > 0 %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card alert alert-warning">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-exclamation-triangle"></i> Agents Proches de la Retraite
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>{{ stats.agents_proches_retraite }}</strong> agents atteindront l'âge de retraite dans les 5 prochaines années.
+                        </p>
+                        <p class="text-muted mb-0">
+                            Ces agents nécessitent une attention particulière pour la planification de la succession.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Contrats expirant bientôt -->
+    {% if stats.contrats_expirant_bientot > 0 %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card alert alert-info">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-clock"></i> Contrats Expirant Bientôt
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>{{ stats.contrats_expirant_bientot }}</strong> contrats expireront dans les 30 prochains jours.
+                        </p>
+                        <p class="text-muted mb-0">
+                            Pensez à renouveler ces contrats pour éviter les interruptions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Timeline des occupations récentes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-history"></i> Occupations Récentes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for occupation in occupations|slice(0, 10) %}
+                            <div class="timeline-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ occupation.identiteOccupant }}</strong>
+                                        <small class="text-muted d-block">
+                                            {{ occupation.createdAt|date('d/m/Y') }}
+                                            {% if occupation.statutOccupant %}
+                                                - {{ occupation.statutLibelle }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-{{
+                                            occupation.statutOccupant == 'agent' ? 'primary' :
+                                            (occupation.statutOccupant == 'locataire' ? 'success' :
+                                            (occupation.statutOccupant == 'proprietaire' ? 'secondary' : 'warning') }}">
+                                            {{ occupation.statutLibelle }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Graphique en secteurs pour la répartition par statut
+const statutCtx = document.getElementById('statutChart').getContext('2d');
+const statutData = {
+    labels: ['Agents', 'Locataires', 'Propriétaires', 'Vacants'],
+    datasets: [{
+        data: [
+            {{ stats.par_statut.agent|default(0) }},
+            {{ stats.par_statut.locataire|default(0) }},
+            {{ stats.par_statut.proprietaire|default(0) }},
+            {{ stats.par_statut.vacant|default(0) }}
+        ],
+        backgroundColor: [
+            '#007bff',
+            '#28a745',
+            '#6c757d',
+            '#ffc107'
+        ],
+        borderWidth: 2
+    }]
+};
+
+new Chart(statutCtx, {
+    type: 'doughnut',
+    data: statutData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

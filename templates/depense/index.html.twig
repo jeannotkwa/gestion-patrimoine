@@ -1,0 +1,169 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Dépenses{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Liste des Dépenses</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ path('app_depenses_new') }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter une dépense
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ path('app_depenses_export_csv') }}">CSV</a></li>
+                    <li><a class="dropdown-item" href="{{ path('app_depenses_export_pdf') }}">PDF</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Rechercher</label>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="Libellé, fournisseur...">
+                </div>
+                <div class="col-md-3">
+                    <label for="categorie" class="form-label">Catégorie</label>
+                    <select class="form-select" id="categorie" name="categorie">
+                        <option value="">Toutes</option>
+                        <option value="entretien">Entretien</option>
+                        <option value="reparation">Réparation</option>
+                        <option value="travaux">Travaux</option>
+                        <option value="taxe">Taxes</option>
+                        <option value="assurance">Assurance</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="type_depense" class="form-label">Type</label>
+                    <select class="form-select" id="type_depense" name="type_depense">
+                        <option value="">Tous</option>
+                        <option value="courante">Courante</option>
+                        <option value="exceptionnelle">Exceptionnelle</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="statut" class="form-label">Statut</label>
+                    <select class="form-select" id="statut" name="statut">
+                        <option value="">Tous</option>
+                        <option value="1">Payée</option>
+                        <option value="0">Non payée</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    <a href="{{ path('app_depenses_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Libellé</th>
+                            <th>Catégorie</th>
+                            <th>Fournisseur</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>15/01/2024</td>
+                            <td>Réparation chaudière</td>
+                            <td><span class="badge bg-warning">Entretien</span></td>
+                            <td>Plomberie Express</td>
+                            <td class="text-danger fw-bold">450 €</td>
+                            <td><span class="badge bg-success">Payée</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_depenses_show', {'id': 1}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_depenses_edit', {'id': 1}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>10/01/2024</td>
+                            <td>Assurance habitation</td>
+                            <td><span class="badge bg-info">Assurance</span></td>
+                            <td>AXA Assurance</td>
+                            <td class="text-danger fw-bold">320 €</td>
+                            <td><span class="badge bg-success">Payée</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_depenses_show', {'id': 2}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_depenses_edit', {'id': 2}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>05/02/2024</td>
+                            <td>Taxe foncière</td>
+                            <td><span class="badge bg-danger">Taxes</span></td>
+                            <td>Trésor Public</td>
+                            <td class="text-danger fw-bold">1 250 €</td>
+                            <td><span class="badge bg-warning">Non payée</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ path('app_depenses_show', {'id': 3}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_depenses_edit', {'id': 3}) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1">Précédent</a>
+            </li>
+            <li class="page-item active">
+                <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="#">2</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="#">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endblock %}

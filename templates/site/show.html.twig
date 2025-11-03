@@ -1,0 +1,353 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ site.nom }} - Détails du Site{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        #map {
+            height: 300px;
+            width: 100%;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .info-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .info-card:hover {
+            transform: translateY(-2px);
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header avec actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_index') }}">
+                            <i class="fas fa-building"></i> Sites
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ site.nom }}</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-building text-primary"></i>
+                {{ site.nom }}
+                {% if site.typeSite %}
+                    <span class="badge bg-{{ site.typeSite == 'residentiel' ? 'success' : (site.typeSite == 'commercial' ? 'primary' : 'info') }} ms-2">
+                        {{ site.typeSite|capitalize }}
+                    </span>
+                {% endif %}
+            </h1>
+            {% if site.description %}
+                <p class="text-muted mb-0">{{ site.description }}</p>
+            {% endif %}
+        </div>
+         <div class="btn-group" role="group">
+            <a href="{{ path('app_sites_index') }}" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+            <a href="{{ path('app_sites_edit', {'id': site.id}) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Gérer les Biens
+            </a>
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li>
+                    <form method="post" action="{{ path('app_sites_duplicate', {'id': site.id}) }}" style="display:inline;">
+                        <button class="dropdown-item">
+                            <i class="fas fa-copy"></i> Dupliquer
+                        </button>
+                    </form>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{{ path('app_sites_export_single', {'id': site.id}) }}">
+                        <i class="fas fa-download"></i> Exporter
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{{ path('app_sites_delete', {'id': site.id}) }}"
+                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce site ?');"
+                          style="display:inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ site.id) }}">
+                        <button class="dropdown-item text-danger">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <!-- Statistiques rapides -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card info-card text-center">
+                        <div class="card-body">
+                            <div class="stat-value text-primary">{{ site.nombreBiens }}</div>
+                            <div class="stat-label">Biens Affectés</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card info-card text-center">
+                        <div class="card-body">
+                            <div class="stat-value text-success">
+                                {% if site.surfaceTotale %}
+                                    {{ site.surfaceTotale|number_format(0, ',', ' ') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">m² Total</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card info-card text-center">
+                        <div class="card-body">
+                            <div class="stat-value text-info">
+                                {% if site.latitude and site.longitude %}
+                                    <i class="fas fa-check"></i>
+                                {% else %}
+                                    <i class="fas fa-times"></i>
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Géolocalisé</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card info-card text-center">
+                        <div class="card-body">
+                            <div class="stat-value text-warning">{{ site.createdAt|date('Y') }}</div>
+                            <div class="stat-label">Année Création</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Détails du site -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Informations Détaillées
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted">Nom :</td>
+                                    <td>{{ site.nom }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Code :</td>
+                                    <td>{{ site.code ?? 'Non renseigné' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Type :</td>
+                                    <td>
+                                        {% if site.typeSite %}
+                                            <span class="badge bg-{{ site.typeSite == 'residentiel' ? 'success' : (site.typeSite == 'commercial' ? 'primary' : 'info') }}">
+                                                {{ site.typeSite|capitalize }}
+                                            </span>
+                                        {% else %}
+                                            Non renseigné
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Surface totale :</td>
+                                    <td>
+                                        {% if site.surfaceTotale %}
+                                            {{ site.surfaceTotale|number_format(2, ',', ' ') }} m²
+                                        {% else %}
+                                            Non renseigné
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted">Adresse :</td>
+                                    <td>{{ site.adresse ?? 'Non renseignée' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Ville :</td>
+                                    <td>
+                                        {% if site.ville %}
+                                            {{ site.ville }}
+                                            {% if site.codePostal %}({{ site.codePostal }}){% endif %}
+                                        {% else %}
+                                            Non renseignée
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Pays :</td>
+                                    <td>{{ site.pays ?? 'Non renseigné' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Coordonnées :</td>
+                                    <td>
+                                        {% if site.latitude and site.longitude %}
+                                            {{ site.latitude|number_format(6) }}, {{ site.longitude|number_format(6) }}
+                                        {% else %}
+                                            Non renseignées
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    {% if site.description %}
+                        <hr>
+                        <div>
+                            <h6 class="fw-bold text-muted">Description :</h6>
+                            <p class="mb-0">{{ site.description|nl2br }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Carte de localisation -->
+            {% if site.latitude and site.longitude %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-map-marker-alt"></i> Localisation
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar avec biens affectés -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-home"></i> Biens Affectés ({{ site.biens|length }})
+                    </h5>
+                    <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Gérer
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if site.biens is empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Aucun bien affecté à ce site</p>
+                            <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Affecter des biens
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="list-group list-group-flush">
+                            {% for bien in site.biens %}
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">{{ bien.titre ?? 'Bien #' ~ bien.id }}</div>
+                                        <small class="text-muted">
+                                            {% if bien.adresse %}
+                                                <i class="fas fa-map-marker-alt"></i> {{ bien.adresse }}
+                                            {% endif %}
+                                            {% if bien.surface %}
+                                                <br><i class="fas fa-expand-arrows-alt"></i> {{ bien.surface }} m²
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">{{ bien.type ? bien.type.libelle : 'N/A' }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informations système -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-cog"></i> Informations Système
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted">
+                        <div class="mb-2">
+                            <strong>Créé le :</strong> {{ site.createdAt|date('d/m/Y à H:i') }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Modifié le :</strong> {{ site.updatedAt|date('d/m/Y à H:i') }}
+                        </div>
+                        <div>
+                            <strong>ID :</strong> {{ site.id }}
+                        </div>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% if site.latitude and site.longitude %}
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            // Initialisation de la carte
+            var map = L.map('map').setView([{{ site.latitude }}, {{ site.longitude }}], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Marqueur pour le site
+            var marker = L.marker([{{ site.latitude }}, {{ site.longitude }}])
+                .bindPopup(`
+                    <div class="popup-content">
+                        <h6><i class="fas fa-building"></i> {{ site.nom|e }}</h6>
+                        <p class="mb-1"><i class="fas fa-map-marker-alt"></i> {{ site.adresse|e }}</p>
+                        <p class="mb-0"><i class="fas fa-home"></i> {{ site.nombreBiens }} bien(s)</p>
+                    </div>
+                `)
+                .addTo(map);
+
+            // Ouvrir automatiquement le popup
+            marker.openPopup();
+        </script>
+    {% endif %}
+{% endblock %}

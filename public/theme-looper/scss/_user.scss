@@ -1,0 +1,131 @@
+// Should you need to overwrite any of our SCSS code or need to add any custom code, We highly recommend that you add your code into this file, so whenever theme update is available and you update the theme, You will not lose your hard work :)
+
+// Note for dark mode:
+// Uncomment below code and change primary color code to set different primary(i.e. light color of your primary) color in dark mode only.
+
+/*User CSS*/
+
+// [data-bs-theme="dark"] {
+//   --bs-primary: #19f032 !important;
+//   --bs-primary-rgb: 25, 240, 50 !important; 
+//   --bs-link-color:#19f032 !important;
+//   --bs-link-hover-color:#0c911c !important;
+//   --bs-link-color-rgb:25, 240, 50 !important;
+//   --bs-link-hover-color-rgb:12, 145, 28;
+//   --bs-nav-pills-link-active-bg: #19f032 !important;
+
+//   .navbar {
+//     --bs-navbar-hover-color: var(--#{$prefix}primary);
+//     --bs-navbar-active-color: var(--#{$prefix}primary);
+//     }
+    
+//     .navbar-dark {
+//       --bs-navbar-hover-color: var(--#{$prefix}primary) !important;
+//       --bs-navbar-active-color: var(--#{$prefix}primary) !important;
+//     }
+//     .nav{
+//       --bs-nav-link-hover-color: var(--#{$prefix}primary);
+//     }
+//     .dropdown-menu {
+//       --bs-dropdown-link-hover-color: var(--#{$prefix}primary) !important;
+//       --bs-dropdown-link-hover-bg: rgba(var(--#{$prefix}primary-rgb), 0.1) !important;
+//       --bs-dropdown-link-active-color: var(--#{$prefix}primary) !important;
+//       --bs-dropdown-link-active-bg: rgba(var(--#{$prefix}primary-rgb), 0.1) !important;
+//     }
+  
+//   .btn-primary {
+//     --bs-btn-bg: var(--#{$prefix}primary);
+//     --bs-btn-border-color: var(--#{$prefix}primary);
+//     --bs-btn-hover-bg: var(--#{$prefix}link-hover-color);
+//     --bs-btn-hover-border-color: var(--#{$prefix}link-hover-color);
+//     --bs-btn-active-bg: var(--#{$prefix}link-hover-color);
+//     --bs-btn-active-border-color: var(--#{$prefix}link-hover-color);
+//     --bs-btn-disabled-bg: var(--#{$prefix}primary);
+//   }
+//   .btn-link {
+//     --bs-btn-color: var(--#{$prefix}primary);
+//     --bs-link-color: var(--#{$prefix}primary);
+//     --bs-btn-hover-color: var(--#{$prefix}link-hover-color);
+//     --bs-btn-active-color: var(--#{$prefix}link-hover-color);
+//   }
+//   .btn-outline-primary {
+//     --bs-btn-color: var(--#{$prefix}primary);
+//     --bs-btn-border-color: var(--#{$prefix}primary);
+//     --bs-btn-hover-bg: var(--#{$prefix}primary);
+//     --bs-btn-hover-border-color: var(--#{$prefix}primary);
+//     --bs-btn-active-bg: var(--#{$prefix}primary);
+//     --bs-btn-active-border-color: var(--#{$prefix}primary);
+//     --bs-btn-disabled-color: var(--#{$prefix}primary);
+//     --bs-btn-disabled-border-color: var(--#{$prefix}primary);
+//   }
+//   .btn-primary-soft{
+//     color: var(--#{$prefix}primary);
+//     background-color: rgba(var(--#{$prefix}primary-rgb), 0.1);
+//     &:hover, &:focus{
+//       color: $white;
+//       background-color: var(--#{$prefix}primary) !important;
+//       border-color: var(--#{$prefix}primary) !important;
+//     }
+//   }
+//   .nav-pills {
+//     --bs-nav-pills-link-active-bg: var(--#{$prefix}primary);
+//   }
+//   .form-control:focus{
+//     border-color: var(--#{$prefix}primary);
+//   }
+//   .text-bg-primary{
+//     background-color: rgba(var(--#{$prefix}primary-rgb), 1) !important;
+//   }
+//   .form-check-input:checked {
+//     background-color: var(--#{$prefix}primary);
+//     border-color: var(--#{$prefix}primary);
+//   }
+//   .choices.is-focused .choices__inner{
+//     border-color: var(--#{$prefix}primary);
+//   }
+
+//   .btn-primary-shadow{
+//     background-color: var(--#{$prefix}primary);
+//     box-shadow: 0 0 0 10px rgba(var(--#{$prefix}primary-rgb), .4);
+//     &:hover ,&.active, &:focus{
+//       border-color: var(--#{$prefix}primary);
+//     }
+//   }
+// }
+
+
+.navbar {
+  --bs-navbar-padding-x: 0;
+  --bs-navbar-padding-y: 0;
+  --bs-navbar-color: var(--bs-gray-600);
+  --bs-navbar-hover-color: #b77421;
+  --bs-navbar-disabled-color: rgba(0, 0, 0, 0.3);
+  --bs-navbar-active-color: #cf5d1a;
+  --bs-navbar-brand-padding-y: 30px;
+  --bs-navbar-brand-margin-end: 1rem;
+  --bs-navbar-brand-font-size: 0;
+  --bs-navbar-brand-color: rgba(var(--bs-emphasis-color-rgb), 1);
+  --bs-navbar-brand-hover-color: rgba(var(--bs-emphasis-color-rgb), 1);
+  --bs-navbar-nav-link-padding-x: 1rem;
+  --bs-navbar-toggler-padding-y: 0.25rem;
+  --bs-navbar-toggler-padding-x: 0;
+  --bs-navbar-toggler-font-size: 1.25rem;
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  --bs-navbar-toggler-border-color: rgba(0, 0, 0, 0.1);
+  --bs-navbar-toggler-border-radius: var(--bs-border-radius);
+  --bs-navbar-toggler-focus-width: 0;
+  --bs-navbar-toggler-transition: box-shadow 0.15s ease-in-out;
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: justify;
+      -ms-flex-pack: justify;
+          justify-content: space-between;
+  padding: var(--bs-navbar-padding-y) var(--bs-navbar-padding-x);
+}

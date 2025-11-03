@@ -1,0 +1,41 @@
+# Fichier de services pour l'application
+
+# Configuration des services
+services:
+    # Configuration par défaut
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Contrôleurs
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    # Repositories
+    App\Repository\:
+        resource: '../src/Repository/'
+        tags: ['doctrine.repository_service']
+
+    # Services personnalisés
+    app.service.dashboard:
+        class: App\Service\DashboardService
+        arguments:
+            - '@doctrine.orm.entity_manager'
+
+    app.service.export:
+        class: App\Service\ExportService
+        arguments:
+            - '@doctrine.orm.entity_manager'
+
+    # Event listeners
+    app.listener.user_login:
+        class: App\EventListener\UserLoginListener
+        tags:
+            - { name: 'doctrine.event_listener', event: 'prePersist' }
+            - { name: 'doctrine.event_listener', event: 'preUpdate' }
+
+    # Twig extensions
+    App\Twig\AppExtension:
+        tags:
+            - { name: twig.extension }

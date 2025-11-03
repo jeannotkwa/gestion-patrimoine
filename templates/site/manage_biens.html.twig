@@ -1,0 +1,465 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Biens - {{ site.nom }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bien-card {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .bien-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .bien-card.selected {
+            border-color: #0d6efd;
+            background-color: #f8f9ff;
+        }
+        .transfer-section {
+            min-height: 400px;
+        }
+        .transfer-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+        .drag-drop-zone {
+            border: 2px dashed #dee2e6;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .drag-drop-zone.drag-over {
+            border-color: #0d6efd;
+            background-color: #f8f9ff;
+        }
+        .bien-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_index') }}">
+                            <i class="fas fa-building"></i> Sites
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_show', {'id': site.id}) }}">{{ site.nom }}</a>
+                    </li>
+                    <li class="breadcrumb-item active">Gestion des Biens</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-home text-primary"></i>
+                Gestion des Biens - {{ site.nom }}
+            </h1>
+            <p class="text-muted mb-0">Affectez ou désaffectez des biens à ce site</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ path('app_sites_show', {'id': site.id}) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Retour au Site
+            </a>
+            <a href="{{ path('app_biens_new') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouveau Bien
+            </a>
+           {% for bien in site.biens %}
+    <div class="bien">
+        <h5>{{ bien.name }}</h5>
+
+        {% if bien.occupations is not empty %}
+            <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}" class="btn btn-primary">
+                <i class="fas fa-users"></i> Gérer les Occupations
+            </a>
+        {% endif %}
+    </div>
+{% endfor %}
+
+        </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-home fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ assignedBiens|length }}</h3>
+                    <p class="mb-0">Biens Affectés</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ availableBiens|length }}</h3>
+                    <p class="mb-0">Biens Disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-pie fa-2x mb-2"></i>
+                    <h3 class="mb-1">{{ (assignedBiens|length + availableBiens|length) }}</h3>
+                    <p class="mb-0">Total Biens</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interface de gestion -->
+    <div class="row transfer-section">
+        <!-- Biens disponibles -->
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-plus-circle text-success"></i>
+                        Biens Disponibles ({{ availableBiens|length }})
+                    </h5>
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="selectAllAvailable()">
+                        <i class="fas fa-check-square"></i> Tout sélectionner
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    {% if availableBiens is empty %}
+                        <div class="drag-drop-zone m-3">
+                            <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Aucun bien disponible</h5>
+                            <p class="text-muted mb-3">Tous les biens sont déjà affectés à des sites</p>
+                            <a href="{{ path('app_biens_new') }}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Créer un nouveau bien
+                            </a>
+                        </div>
+                    {% else %}
+                        <form method="post" id="assignForm">
+                            <input type="hidden" name="action" value="assign">
+                            <div class="bien-list">
+                                {% for bienItem in availableBiens %}
+                                    <div class="bien-card p-3 border-bottom" onclick="toggleSelection(this, {{ bienItem.id }})">
+                                        <div class="form-check">
+                                            <input class="form-check-input available-checkbox" type="checkbox"
+                                                   name="biens[]" value="{{ bienItem.id }}" id="available_{{ bienItem.id }}">
+                                            <label class="form-check-label w-100" for="available_{{ bienItem.id }}">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <h6 class="mb-1">{{ bienItem.titre ?? 'Bien #' ~ bienItem.id }}</h6>
+                                                        <small class="text-muted">
+                                                            {% if bienItem.adresse %}
+                                                                <i class="fas fa-map-marker-alt"></i> {{ bienItem.adresse }}
+                                                            {% endif %}
+                                                            {% if bienItem.surface %}
+                                                                <br><i class="fas fa-expand-arrows-alt"></i> {{ bienItem.surface }} m²
+                                                            {% endif %}
+                                                            {% if bienItem.type %}
+                                                                <br><i class="fas fa-tag"></i> {{ bienItem.type.libelle }}
+                                                            {% endif %}
+                                                        </small>
+                                                    </div>
+                                                    <span class="badge bg-success">Disponible</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+                {% if availableBiens is not empty %}
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-primary w-100" onclick="assignSelected()">
+                            <i class="fas fa-arrow-right"></i> Affecter les biens sélectionnés
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Contrôles centraux -->
+        <div class="col-lg-2">
+            <div class="transfer-controls h-100">
+                <button type="button" class="btn btn-primary btn-lg" onclick="assignSelected()"
+                        title="Affecter les biens sélectionnés">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <div class="text-center">
+                    <small class="text-muted">Transfert</small>
+                </div>
+                <button type="button" class="btn btn-warning btn-lg" onclick="unassignSelected()"
+                        title="Désaffecter les biens sélectionnés">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Biens affectés -->
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-home text-primary"></i>
+                        Biens Affectés ({{ assignedBiens|length }})
+                    </h5>
+                    <button type="button" class="btn btn-sm btn-outline-warning" onclick="selectAllAssigned()">
+                        <i class="fas fa-check-square"></i> Tout sélectionner
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    {% if assignedBiens is empty %}
+                        <div class="drag-drop-zone m-3">
+                            <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Aucun bien affecté</h5>
+                            <p class="text-muted mb-0">Sélectionnez des biens disponibles et affectez-les à ce site</p>
+                        </div>
+                    {% else %}
+                        <form method="post" id="unassignForm">
+                            <input type="hidden" name="action" value="unassign">
+                            <div class="bien-list">
+                                {% for bienItem in assignedBiens %}
+                                    <div class="bien-card p-3 border-bottom" onclick="toggleSelection(this, {{ bienItem.id }})">
+                                        <div class="form-check">
+                                            <input class="form-check-input assigned-checkbox" type="checkbox"
+                                                   name="biens[]" value="{{ bienItem.id }}" id="assigned_{{ bienItem.id }}">
+                                            <label class="form-check-label w-100" for="assigned_{{ bienItem.id }}">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <h6 class="mb-1">{{ bienItem.titre ?? 'Bien #' ~ bienItem.id }}</h6>
+                                                        <small class="text-muted">
+                                                            {% if bienItem.adresse %}
+                                                                <i class="fas fa-map-marker-alt"></i> {{ bienItem.adresse }}
+                                                            {% endif %}
+                                                            {% if bienItem.surface %}
+                                                                <br><i class="fas fa-expand-arrows-alt"></i> {{ bienItem.surface }} m²
+                                                            {% endif %}
+                                                            {% if bienItem.type %}
+                                                                <br><i class="fas fa-tag"></i> {{ bienItem.type.libelle }}
+                                                            {% endif %}
+                                                        </small>
+                                                    </div>
+                                                    <span class="badge bg-primary">Affecté</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+                {% if assignedBiens is not empty %}
+                    <div class="card-footer">
+                        <button type="button" class="btn btn-warning w-100" onclick="unassignSelected()">
+                            <i class="fas fa-arrow-left"></i> Désaffecter les biens sélectionnés
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h6 class="card-title mb-0">
+                <i class="fas fa-bolt"></i> Actions Rapides
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-primary w-100" onclick="assignAll()">
+                        <i class="fas fa-forward"></i> Tout Affecter
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-warning w-100" onclick="unassignAll()">
+                        <i class="fas fa-backward"></i> Tout Désaffecter
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-info w-100" onclick="showStats()">
+                        <i class="fas fa-chart-bar"></i> Statistiques
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-success w-100" onclick="saveAndReturn()">
+                        <i class="fas fa-save"></i> Sauvegarder & Retour
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="confirmAction">Confirmer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Fonctions de sélection
+        function toggleSelection(card, bienId) {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            card.classList.toggle('selected', checkbox.checked);
+        }
+
+        function selectAllAvailable() {
+            const checkboxes = document.querySelectorAll('.available-checkbox');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+                const card = cb.closest('.bien-card');
+                card.classList.toggle('selected', cb.checked);
+            });
+        }
+
+        function selectAllAssigned() {
+            const checkboxes = document.querySelectorAll('.assigned-checkbox');
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+            checkboxes.forEach(cb => {
+                cb.checked = !allChecked;
+                const card = cb.closest('.bien-card');
+                card.classList.toggle('selected', cb.checked);
+            });
+        }
+
+        // Fonctions d'affectation
+        function assignSelected() {
+            const selected = document.querySelectorAll('.available-checkbox:checked');
+            if (selected.length === 0) {
+                alert('Veuillez sélectionner au moins un bien à affecter.');
+                return;
+            }
+
+            showConfirmModal(
+                `Êtes-vous sûr de vouloir affecter ${selected.length} bien(s) au site "{{ site.nom }}" ?`,
+                () => document.getElementById('assignForm').submit()
+            );
+        }
+
+        function unassignSelected() {
+            const selected = document.querySelectorAll('.assigned-checkbox:checked');
+            if (selected.length === 0) {
+                alert('Veuillez sélectionner au moins un bien à désaffecter.');
+                return;
+            }
+
+            showConfirmModal(
+                `Êtes-vous sûr de vouloir désaffecter ${selected.length} bien(s) du site "{{ site.nom }}" ?`,
+                () => document.getElementById('unassignForm').submit()
+            );
+        }
+
+        function assignAll() {
+            const availableCount = document.querySelectorAll('.available-checkbox').length;
+            if (availableCount === 0) {
+                alert('Aucun bien disponible à affecter.');
+                return;
+            }
+
+            showConfirmModal(
+                `Êtes-vous sûr de vouloir affecter TOUS les ${availableCount} biens disponibles au site "{{ site.nom }}" ?`,
+                () => {
+                    document.querySelectorAll('.available-checkbox').forEach(cb => cb.checked = true);
+                    document.getElementById('assignForm').submit();
+                }
+            );
+        }
+
+        function unassignAll() {
+            const assignedCount = document.querySelectorAll('.assigned-checkbox').length;
+            if (assignedCount === 0) {
+                alert('Aucun bien affecté à désaffecter.');
+                return;
+            }
+
+            showConfirmModal(
+                `Êtes-vous sûr de vouloir désaffecter TOUS les ${assignedCount} biens du site "{{ site.nom }}" ?`,
+                () => {
+                    document.querySelectorAll('.assigned-checkbox').forEach(cb => cb.checked = true);
+                    document.getElementById('unassignForm').submit();
+                }
+            );
+        }
+
+        // Modal de confirmation
+        function showConfirmModal(message, callback) {
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmAction').onclick = () => {
+                callback();
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            };
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        // Fonctions utilitaires
+        function showStats() {
+            const assigned = {{ assignedBiens|length }};
+            const available = {{ availableBiens|length }};
+            const total = assigned + available;
+
+            alert(`Statistiques du site "{{ site.nom }}" :
+
+• Biens affectés : ${assigned}
+• Biens disponibles : ${available}
+• Total des biens : ${total}
+• Taux d'occupation : ${total > 0 ? Math.round((assigned / total) * 100) : 0}%`);
+        }
+
+        function saveAndReturn() {
+            window.location.href = "{{ path('app_sites_show', {'id': site.id}) }}";
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation des cartes
+            const cards = document.querySelectorAll('.bien-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+{% endblock %}

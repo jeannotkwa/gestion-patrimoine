@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export PDF - Sites Immobiliers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #007bff;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .site-section {
+            margin-bottom: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .site-header {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .site-content {
+            padding: 15px;
+        }
+
+        .site-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-group {
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            color: #666;
+        }
+
+        .biens-list {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .biens-header {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .bien-item {
+            background-color: #f8f9fa;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .bien-name {
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .bien-details {
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        @media print {
+            body {
+                margin: 0;
+                padding: 15px;
+            }
+
+            .stats {
+                display: block;
+            }
+
+            .stat-item {
+                display: inline-block;
+                width: 24%;
+                margin-right: 1%;
+            }
+
+            .site-info {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- En-tête du document -->
+    <div class="header">
+        <h1>Rapport des Sites Immobiliers</h1>
+        <p class="subtitle">Généré le {{ "now"|date("d/m/Y à H:i") }}</p>
+    </div>
+
+    <!-- Statistiques globales -->
+    <div class="stats">
+        <div class="stat-item">
+            <span class="stat-value">{{ sites|length }}</span>
+            <div class="stat-label">Sites Total</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">
+                {% set totalBiens = 0 %}
+                {% for site in sites %}
+                    {% set totalBiens = totalBiens + site.nombreBiens %}
+                {% endfor %}
+                {{ totalBiens }}
+            </span>
+            <div class="stat-label">Biens Affectés</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">
+                {% set sitesAvecCoord = 0 %}
+                {% for site in sites %}
+                    {% if site.latitude and site.longitude %}
+                        {% set sitesAvecCoord = sitesAvecCoord + 1 %}
+                    {% endif %}
+                {% endfor %}
+                {{ sitesAvecCoord }}
+            </span>
+            <div class="stat-label">Sites Géolocalisés</div>
+        </div>
+        <div class="stat-item">
+            <span class="stat-value">
+                {% set surfaceTotale = 0 %}
+                {% for site in sites %}
+                    {% if site.surfaceTotale %}
+                        {% set surfaceTotale = surfaceTotale + site.surfaceTotale %}
+                    {% endif %}
+                {% endfor %}
+                {{ surfaceTotale|number_format(0, ',', ' ') }}
+            </span>
+            <div class="stat-label">m² Total</div>
+        </div>
+    </div>
+
+    <!-- Liste des sites -->
+    {% for site in sites %}
+        {% if loop.index > 1 and loop.index % 3 == 1 %}
+            <div class="page-break"></div>
+        {% endif %}
+
+        <div class="site-section">
+            <div class="site-header">
+                {{ site.nom }}
+                {% if site.typeSite %}
+                    - {{ site.typeSite|capitalize }}
+                {% endif %}
+                {% if site.code %}
+                    ({{ site.code }})
+                {% endif %}
+            </div>
+
+            <div class="site-content">
+                <div class="site-info">
+                    <div>
+                        <div class="info-group">
+                            <div class="info-label">Adresse</div>
+                            <div class="info-value">
+                                {% if site.adresse %}
+                                    {{ site.adresse }}
+                                    {% if site.ville %}
+                                        <br>{{ site.ville }}
+                                        {% if site.codePostal %}{{ site.codePostal }}{% endif %}
+                                    {% endif %}
+                                    {% if site.pays %}<br>{{ site.pays }}{% endif %}
+                                {% else %}
+                                    Non renseignée
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Surface Totale</div>
+                            <div class="info-value">
+                                {% if site.surfaceTotale %}
+                                    {{ site.surfaceTotale|number_format(2, ',', ' ') }} m²
+                                {% else %}
+                                    Non renseignée
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Nombre de Biens</div>
+                            <div class="info-value">{{ site.nombreBiens }}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-group">
+                            <div class="info-label">Coordonnées GPS</div>
+                            <div class="info-value">
+                                {% if site.latitude and site.longitude %}
+                                    {{ site.latitude|number_format(6) }}, {{ site.longitude|number_format(6) }}
+                                {% else %}
+                                    Non renseignées
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Date de Création</div>
+                            <div class="info-value">{{ site.createdAt|date('d/m/Y') }}</div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Dernière Modification</div>
+                            <div class="info-value">{{ site.updatedAt|date('d/m/Y') }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if site.description %}
+                    <div class="info-group">
+                        <div class="info-label">Description</div>
+                        <div class="info-value">{{ site.description }}</div>
+                    </div>
+                {% endif %}
+
+                <!-- Liste des biens affectés -->
+                {% if site.biens is not empty %}
+                    <div class="biens-list">
+                        <div class="biens-header">
+                            Biens Affectés ({{ site.biens|length }})
+                        </div>
+                        {% for bien in site.biens %}
+                            <div class="bien-item">
+                                <div class="bien-name">
+                                    {{ bien.titre ?? 'Bien #' ~ bien.id }}
+                                    {% if bien.type %}
+                                        - {{ bien.type.libelle }}
+                                    {% endif %}
+                                </div>
+                                <div class="bien-details">
+                                    {% if bien.adresse %}
+                                        Adresse: {{ bien.adresse }}
+                                    {% endif %}
+                                    {% if bien.surface %}
+                                        {% if bien.adresse %} | {% endif %}Surface: {{ bien.surface }} m²
+                                    {% endif %}
+                                    {% if bien.referenceCadastrale %}
+                                        {% if bien.adresse or bien.surface %} | {% endif %}Réf: {{ bien.referenceCadastrale }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- Pied de page -->
+    <div class="footer">
+        <p>
+            Document généré automatiquement par le système de gestion du patrimoine immobilier<br>
+            {{ sites|length }} site(s) exporté(s) le {{ "now"|date("d/m/Y à H:i:s") }}
+        </p>
+    </div>
+
+    <!-- Script pour l'impression automatique (optionnel) -->
+    <script>
+        // Décommenter la ligne suivante pour imprimer automatiquement
+        // window.print();
+    </script>
+</body>
+</html>

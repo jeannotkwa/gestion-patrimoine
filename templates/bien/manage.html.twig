@@ -1,0 +1,230 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gérer le bien - {{ bien.titre }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Gérer le bien : {{ bien.titre }}</h1>
+        <a href="{{ path('app_biens_index') }}" class="btn btn-sm btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    {# Carte de localisation #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">Carte de localisation</div>
+        <div class="card-body">
+            <div id="map" style="height: 300px;"></div>
+        </div>
+    </div>
+
+    {# Onglets #}
+    <ul class="nav nav-tabs mb-3" id="bienTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="infos-tab" data-bs-toggle="tab" data-bs-target="#infos" type="button" role="tab">Infos générales</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="contrats-tab" data-bs-toggle="tab" data-bs-target="#contrats" type="button" role="tab">Contrats</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="revenus-tab" data-bs-toggle="tab" data-bs-target="#revenus" type="button" role="tab">Revenus</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="depenses-tab" data-bs-toggle="tab" data-bs-target="#depenses" type="button" role="tab">Dépenses</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents" type="button" role="tab">Documents</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="bienTabsContent">
+        {# Infos générales #}
+        <div class="tab-pane fade show active" id="infos" role="tabpanel">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">Informations générales</div>
+                <div class="card-body">
+                    <p><strong>Adresse :</strong> {{ bien.adresseComplete }}</p>
+                    <p><strong>Référence cadastrale :</strong> {{ bien.referenceCadastrale ?: '-' }}</p>
+                    <p><strong>Surface :</strong> {{ bien.surface ?: '-' }} m²</p>
+                    <p><strong>Valeur estimée :</strong> {{ bien.valeurEstimee|number_format(2, ',', ' ') }} €</p>
+                    <p><strong>Loyer mensuel :</strong> {{ bien.loyerMensuel|number_format(2, ',', ' ') }} €</p>
+                    <p><strong>État :</strong> {{ bien.etat|capitalize ?: '-' }}</p>
+                    <p><strong>Disponibilité :</strong> {{ bien.disponible ? 'Oui' : 'Non' }}</p>
+                    <p><strong>Catégorie :</strong> {{ bien.category ? bien.category.nom : '-' }}</p>
+                    <p><strong>Type :</strong> {{ bien.type ? bien.type.nom : '-' }}</p>
+                </div>
+            </div>
+        </div>
+
+        {# Contrats #}
+        <div class="tab-pane fade" id="contrats" role="tabpanel">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">Contrats</div>
+                <div class="card-body table-responsive">
+                    {% if bien.contrats|length > 0 %}
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Type</th>
+                                    <th>Début</th>
+                                    <th>Fin</th>
+                                    <th>Loyer (€)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contrat in bien.contrats %}
+                                    <tr>
+                                        <td class="text-center">{{ loop.index }}</td>
+                                        <td>{{ contrat.typeContrat }}</td>
+                                        <td>{{ contrat.dateDebut ? contrat.dateDebut|date('d/m/Y') : '-' }}</td>
+                                        <td>{{ contrat.dateFin ? contrat.dateFin|date('d/m/Y') : '-' }}</td>
+                                        <td class="text-end">{{ contrat.loyer|number_format(2, ',', ' ') }}</td>
+                                        <td class="text-center">
+                                            <a href="{{ path('app_contrat_edit', {'id': contrat.id}) }}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-center text-muted">Aucun contrat enregistré pour ce bien.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Revenus #}
+        <div class="tab-pane fade" id="revenus" role="tabpanel">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">Revenus</div>
+                <div class="card-body table-responsive">
+                    {% if bien.revenus|length > 0 %}
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Description</th>
+                                    <th>Montant (€)</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for revenu in bien.revenus %}
+                                    <tr>
+                                        <td class="text-center">{{ loop.index }}</td>
+                                        <td>{{ revenu.description }}</td>
+                                        <td class="text-end">{{ revenu.montant|number_format(2, ',', ' ') }}</td>
+                                        <td class="text-center">{{ revenu.date ? revenu.date|date('d/m/Y') : '-' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-center text-muted">Aucun revenu enregistré pour ce bien.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Dépenses #}
+        <div class="tab-pane fade" id="depenses" role="tabpanel">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">Dépenses</div>
+                <div class="card-body table-responsive">
+                    {% if bien.depenses|length > 0 %}
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Description</th>
+                                    <th>Montant (€)</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for depense in bien.depenses %}
+                                    <tr>
+                                        <td class="text-center">{{ loop.index }}</td>
+                                        <td>{{ depense.description }}</td>
+                                        <td class="text-end">{{ depense.montant|number_format(2, ',', ' ') }}</td>
+                                        <td class="text-center">{{ depense.date ? depense.date|date('d/m/Y') : '-' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-center text-muted">Aucune dépense enregistrée pour ce bien.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Documents #}
+        <div class="tab-pane fade" id="documents" role="tabpanel">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">Documents</div>
+                <div class="card-body table-responsive">
+                    {% if bien.documents|length > 0 %}
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nom</th>
+                                    <th>Type</th>
+                                    <th>Télécharger</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in bien.documents %}
+                                    <tr>
+                                        <td class="text-center">{{ loop.index }}</td>
+                                        <td>{{ doc.nom }}</td>
+                                        <td>{{ doc.type }}</td>
+                                        <td class="text-center">
+                                            <a href="{{ asset('uploads/documents/' ~ doc.fichier) }}" class="btn btn-sm btn-primary" target="_blank">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-center text-muted">Aucun document pour ce bien.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([{{ bien.latitude ?: 0 }}, {{ bien.longitude ?: 0 }}], {{ bien.latitude and bien.longitude ? 15 : 2 }});
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    {% if bien.latitude and bien.longitude %}
+        L.marker([{{ bien.latitude }}, {{ bien.longitude }}])
+            .addTo(map)
+            .bindPopup('<b>{{ bien.titre|e }}</b><br>{{ bien.adresseComplete|e }}')
+            .openPopup();
+    {% endif %}
+</script>
+{% endblock %}

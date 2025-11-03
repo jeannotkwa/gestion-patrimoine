@@ -1,0 +1,262 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Tableau de Bord</h1>
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-calendar"></i> Période
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?periode=7">7 derniers jours</a></li>
+                <li><a class="dropdown-item" href="?periode=30">30 derniers jours</a></li>
+                <li><a class="dropdown-item" href="?periode=90">3 derniers mois</a></li>
+                <li><a class="dropdown-item" href="?periode=365">1 an</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Cartes statistiques -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="text-muted small text-uppercase mb-1">Biens</div>
+                            <div class="h4 mb-0 fw-bold">{{ stats.general.totalBiens }}</div>
+                        </div>
+                        <div class="dashboard-icon primary">
+                            <i class="fas fa-home"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="text-muted small text-uppercase mb-1">Revenus</div>
+                            <div class="h4 mb-0 fw-bold">{{ stats.financier.totalRevenus|number_format(2, ',', ' ') }} €</div>
+                        </div>
+                        <div class="dashboard-icon success">
+                            <i class="fas fa-euro-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="text-muted small text-uppercase mb-1">Dépenses</div>
+                            <div class="h4 mb-0 fw-bold">{{ stats.financier.totalDepenses|number_format(2, ',', ' ') }} €</div>
+                        </div>
+                        <div class="dashboard-icon warning">
+                            <i class="fas fa-money-bill-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="dashboard-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="text-muted small text-uppercase mb-1">Bénéfice</div>
+                            <div class="h4 mb-0 fw-bold">{{ stats.financier.beneficeNet|number_format(2, ',', ' ') }} €</div>
+                        </div>
+                        <div class="dashboard-icon danger">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques et alertes -->
+    <div class="row">
+        <!-- Graphique performance -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0 fw-bold">Performance Mensuelle</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertes -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0 fw-bold">Alertes</h6>
+                </div>
+                <div class="card-body">
+                    {% if stats.alertes.contratsExpirants > 0 %}
+                        <div class="alert alert-warning alert-dismissible fade show">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>{{ stats.alertes.contratsExpirants }}</strong> contrat(s) expirant dans 30 jours
+                        </div>
+                    {% endif %}
+
+                    {% if stats.alertes.documentsExpirants > 0 %}
+                        <div class="alert alert-info alert-dismissible fade show">
+                            <i class="fas fa-file-alt"></i>
+                            <strong>{{ stats.alertes.documentsExpirants }}</strong> document(s) expirant dans 30 jours
+                        </div>
+                    {% endif %}
+
+                    {% if stats.alertes.depensesNonPayees > 0 %}
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <i class="fas fa-money-bill-alt"></i>
+                            <strong>{{ stats.alertes.depensesNonPayees }}</strong> dépense(s) non payée(s)
+                        </div>
+                    {% endif %}
+
+                    {% if stats.alertes.revenusNonEncaisses > 0 %}
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <i class="fas fa-coins"></i>
+                            <strong>{{ stats.alertes.revenusNonEncaisses }}</strong> revenu(s) non encaissé(s)
+                        </div>
+                    {% endif %}
+
+                    {% if stats.alertes.contratsExpirants == 0 and stats.alertes.documentsExpirants == 0 and stats.alertes.depensesNonPayees == 0 and stats.alertes.revenusNonEncaisses == 0 %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <p>Aucune alerte en cours</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartitions -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0 fw-bold">Biens par Type</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="biensByTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0 fw-bold">Dépenses par Catégorie</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="depensesByCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Graphique de performance mensuelle
+    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+    const performanceChart = new Chart(performanceCtx, {
+        type: 'line',
+        data: {
+            labels: {{ performance.evolutionMensuelle.revenus|keys|json_encode|raw }},
+            datasets: [{
+                label: 'Revenus',
+                data: {{ performance.evolutionMensuelle.revenus|values|json_encode|raw }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }, {
+                label: 'Dépenses',
+                data: {{ performance.evolutionMensuelle.depenses|values|json_encode|raw }},
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Graphique des biens par type
+    const biensByTypeCtx = document.getElementById('biensByTypeChart').getContext('2d');
+    const biensByTypeChart = new Chart(biensByTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ stats.repartitions.biensByType|map(v => v.libelle)|json_encode|raw }},
+            datasets: [{
+                data: {{ stats.repartitions.biensByType|map(v => v.nombre)|json_encode|raw }},
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Graphique des dépenses par catégorie
+    const depensesByCategoryCtx = document.getElementById('depensesByCategoryChart').getContext('2d');
+    const depensesByCategoryChart = new Chart(depensesByCategoryCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ stats.repartitions.depensesByCategorie|keys|json_encode|raw }},
+            datasets: [{
+                label: 'Montant (€)',
+                data: {{ stats.repartitions.depensesByCategorie|values|json_encode|raw }},
+                backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

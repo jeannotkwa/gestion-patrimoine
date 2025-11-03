@@ -1,0 +1,342 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Occupation - {{ occupation.identiteOccupant }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .detail-section {
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .detail-section h6 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 0.5rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        .info-value {
+            color: #495057;
+            font-size: 1rem;
+        }
+        .agent-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+        }
+        .locataire-card {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+        }
+        .statut-badge {
+            font-size: 1.2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: #007bff;
+            border: 2px solid white;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_index') }}">
+                            <i class="fas fa-building"></i> Sites
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_sites_show', {'id': site.id}) }}">{{ site.nom }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}">Occupations</a>
+                    </li>
+                    <li class="breadcrumb-item active">{{ occupation.identiteOccupant }}</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-user text-primary"></i>
+                {{ occupation.identiteOccupant }}
+                <span class="statut-badge badge bg-{{
+                    occupation.statutOccupant == 'agent' ? 'primary' :
+                    (occupation.statutOccupant == 'locataire' ? 'success' :
+                    (occupation.statutOccupant == 'proprietaire' ? 'secondary' : 'warning')) }}">
+                    {{ occupation.statutLibelle }}
+                </span>
+            </h1>
+            <p class="text-muted mb-0">Détails de l'occupation du bien {{ bien.titre }}</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ path('app_occupations_index', {'siteId': site.id, 'bienId': bien.id}) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+            <a href="{{ path('app_occupations_edit', {'siteId': site.id, 'bienId': bien.id, 'id': occupation.id}) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="fas fa-trash"></i> Supprimer
+            </button>
+        </div>
+    </div>
+
+    <!-- Informations principales -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Informations générales -->
+            <div class="detail-section">
+                <h6><i class="fas fa-info-circle"></i> Informations générales</h6>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Identité de l'occupant</span>
+                        <span class="info-value">{{ occupation.identiteOccupant }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Statut</span>
+                        <span class="info-value">{{ occupation.statutLibelle }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Usage</span>
+                        <span class="info-value">{{ occupation.usage ?: 'Non renseigné' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Date de début</span>
+                        <span class="info-value">{{ occupation.dateDebutOccupation ? occupation.dateDebutOccupation|date('d/m/Y') : 'Non définie' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Date de fin</span>
+                        <span class="info-value">{{ occupation.dateFinOccupation ? occupation.dateFinOccupation|date('d/m/Y') : 'Non définie' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Durée</span>
+                        <span class="info-value">{{ occupation.dureeOccupationMois ? occupation.dureeOccupationMois ~ ' mois' : 'En cours' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Référence PV état des lieux</span>
+                        <span class="info-value">{{ occupation.referencePvEtatLieux ?: 'Non renseignée' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Statut actuel</span>
+                        <span class="info-value">
+                            {% if occupation.isActif() %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Terminée</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations spécifiques selon le statut -->
+            {% if occupation.statutOccupant == 'agent' %}
+                <div class="agent-card">
+                    <h6><i class="fas fa-user-tie"></i> Informations Agent</h6>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Âge actuel</span>
+                            <span class="info-value">{{ occupation.getAgeAgent() }} ans</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Date de naissance</span>
+                            <span class="info-value">{{ occupation.dateNaissanceAgent ? occupation.dateNaissanceAgent|date('d/m/Y') : 'Non renseignée' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Année de libération</span>
+                            <span class="info-value">{{ occupation.anneeLiberation ?: 'Non définie' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Années restantes</span>
+                            <span class="info-value">{{ occupation.getAnneesRestantes() }} ans</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Référence autorisation</span>
+                            <span class="info-value">{{ occupation.referenceAutorisationOccupation ?: 'Non renseignée' }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if occupation.statutOccupant == 'locataire' %}
+                <div class="locataire-card">
+                    <h6><i class="fas fa-home"></i> Informations Locataire</h6>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Montant du loyer</span>
+                            <span class="info-value">{{ occupation.montantLoyer ? occupation.montantLoyer|number_format(2, ',', ' ') ~ ' €' : 'Non renseigné' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Durée du contrat</span>
+                            <span class="info-value">{{ occupation.dureeContratMois ? occupation.dureeContratMois ~ ' mois' : 'Non renseignée' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Référence du contrat</span>
+                            <span class="info-value">{{ occupation.referenceContrat ?: 'Non renseignée' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Loyer mensuel</span>
+                            <span class="info-value">
+                                {% if occupation.montantLoyer and occupation.dureeContratMois %}
+                                    {{ (occupation.montantLoyer / occupation.dureeContratMois)|number_format(2, ',', ' ') }} €/mois
+                                {% else %}
+                                    Non calculable
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Observations -->
+            {% if occupation.observations %}
+                <div class="detail-section">
+                    <h6><i class="fas fa-comment"></i> Observations</h6>
+                    <div class="alert alert-info">
+                        {{ occupation.observations|nl2br }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Informations du bien -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-home"></i> Informations du Bien
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Titre:</strong> {{ bien.titre }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Adresse:</strong> {{ bien.adresseComplete }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Surface:</strong> {{ bien.surface ? bien.surface ~ ' m²' : 'Non renseignée' }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Type:</strong> {{ bien.type ? bien.type.libelle : 'Non défini' }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Site:</strong> {{ site.nom }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-clock"></i> Timeline
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="info-label">Création</div>
+                            <div class="info-value">{{ occupation.createdAt|date('d/m/Y H:i') }}</div>
+                        </div>
+                        {% if occupation.dateDebutOccupation %}
+                            <div class="timeline-item">
+                                <div class="info-label">Début occupation</div>
+                                <div class="info-value">{{ occupation.dateDebutOccupation|date('d/m/Y') }}</div>
+                            </div>
+                        {% endif %}
+                        {% if occupation.dateFinOccupation %}
+                            <div class="timeline-item">
+                                <div class="info-label">Fin occupation</div>
+                                <div class="info-value">{{ occupation.dateFinOccupation|date('d/m/Y') }}</div>
+                            </div>
+                        {% endif %}
+                        <div class="timeline-item">
+                            <div class="info-label">Dernière modification</div>
+                            <div class="info-value">{{ occupation.updatedAt|date('d/m/Y H:i') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'occupation de <strong>{{ occupation.identiteOccupant }}</strong> ?</p>
+                <p class="text-muted">Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <form method="post" action="{{ path('app_occupations_delete', {'siteId': site.id, 'bienId': bien.id, 'id': occupation.id}) }}" style="display:inline;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ occupation.id) }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Supprimer
+                    </button>
+                </form>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Annuler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

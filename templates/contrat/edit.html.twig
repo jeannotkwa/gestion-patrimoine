@@ -1,0 +1,202 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un Contrat{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Modifier un Contrat</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ path('app_contrats_index') }}" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+                <a href="{{ path('app_contrats_show', {'id': contrat.id}) }}" class="btn btn-sm btn-info">
+                    <i class="fas fa-eye"></i> Voir
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-contract"></i> Informations du contrat
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="reference" class="form-label">Référence *</label>
+                                <input type="text" class="form-control" id="reference" name="reference" value="{{ contrat.reference|default('') }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="type_contrat" class="form-label">Type de contrat *</label>
+                                <select class="form-select" id="type_contrat" name="type_contrat" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="location" {{ contrat.type_contrat == 'location' ? 'selected' : '' }}>Location</option>
+                                    <option value="vente" {{ contrat.type_contrat == 'vente' ? 'selected' : '' }}>Vente</option>
+                                    <option value="bail" {{ contrat.type_contrat == 'bail' ? 'selected' : '' }}>Bail</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="bien_id" class="form-label">Bien *</label>
+                                <select class="form-select" id="bien_id" name="bien_id" required>
+                                    <option value="">Sélectionner un bien...</option>
+                                    <option value="1" {{ contrat.bien_id == 1 ? 'selected' : '' }}>Appartement T3 Paris Centre</option>
+                                    <option value="2" {{ contrat.bien_id == 2 ? 'selected' : '' }}>Studio Lyon Confluence</option>
+                                    <option value="3" {{ contrat.bien_id == 3 ? 'selected' : '' }}>Appartement T4 Marseille Vieux-Port</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="locataire_id" class="form-label">Locataire *</label>
+                                <select class="form-select" id="locataire_id" name="locataire_id" required>
+                                    <option value="">Sélectionner un locataire...</option>
+                                    <option value="1" {{ contrat.locataire_id == 1 ? 'selected' : '' }}>Sophie Martin</option>
+                                    <option value="2" {{ contrat.locataire_id == 2 ? 'selected' : '' }}>Thomas Petit</option>
+                                    <option value="3" {{ contrat.locataire_id == 3 ? 'selected' : '' }}>Camille Leroy</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="date_debut" class="form-label">Date de début *</label>
+                                <input type="date" class="form-control" id="date_debut" name="date_debut" value="{{ contrat.date_debut|default('') }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date_fin" class="form-label">Date de fin</label>
+                                <input type="date" class="form-control" id="date_fin" name="date_fin" value="{{ contrat.date_fin|default('') }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="montant_loyer" class="form-label">Loyer mensuel (€) *</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="montant_loyer" name="montant_loyer" value="{{ contrat.montant_loyer|default('') }}" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="montant_charges" class="form-label">Charges mensuelles (€)</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="montant_charges" name="montant_charges" value="{{ contrat.montant_charges|default('') }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="depot_garantie" class="form-label">Dépôt de garantie (€)</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="depot_garantie" name="depot_garantie" value="{{ contrat.depot_garantie|default('') }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="statut" class="form-label">Statut *</label>
+                                <select class="form-select" id="statut" name="statut" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="actif" {{ contrat.statut == 'actif' ? 'selected' : '' }}>Actif</option>
+                                    <option value="expiré" {{ contrat.statut == 'expiré' ? 'selected' : '' }}>Expiré</option>
+                                    <option value="resilié" {{ contrat.statut == 'resilié' ? 'selected' : '' }}>Résilié</option>
+                                    <option value="en_attente" {{ contrat.statut == 'en_attente' ? 'selected' : '' }}>En attente</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date_signature" class="form-label">Date de signature</label>
+                                <input type="date" class="form-control" id="date_signature" name="date_signature" value="{{ contrat.date_signature|default('') }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="conditions_particulieres" class="form-label">Conditions particulières</label>
+                            <textarea class="form-control" id="conditions_particulieres" name="conditions_particulieres" rows="4">{{ contrat.conditions_particulieres|default('') }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer les modifications
+                                </button>
+                                <a href="{{ path('app_contrats_index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Annuler
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Informations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb"></i> Conseils</h6>
+                        <ul class="mb-0">
+                            <li>Les champs marqués d'un astérisque (*) sont obligatoires</li>
+                            <li>Le dépôt de garantie est généralement équivalent à 1-2 mois de loyer</li>
+                            <li>Vérifiez que les dates sont cohérentes</li>
+                            <li>Les conditions particulières doivent être claires et précises</li>
+                        </ul>
+                    </div>
+
+                    <h6>Types de contrat</h6>
+                    <ul class="list-unstyled">
+                        <li><strong>Location:</strong> Bail d'habitation standard</li>
+                        <li><strong>Vente:</strong> Contrat de vente immobilière</li>
+                        <li><strong>Bail:</strong> Bail commercial ou professionnel</li>
+                    </ul>
+
+                    <h6>Documents requis</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-file-pdf text-danger"></i> Contrat signé</li>
+                        <li><i class="fas fa-file-pdf text-danger"></i> Pièce d'identité locataire</li>
+                        <li><i class="fas fa-file-pdf text-warning"></i> Justificatif de domicile</li>
+                        <li><i class="fas fa-file-pdf text-warning"></i> Attestation d'assurance</li>
+                        <li><i class="fas fa-file-pdf text-info"></i> État des lieux</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dateDebutInput = document.getElementById('date_debut');
+    const dateFinInput = document.getElementById('date_fin');
+    const montantLoyerInput = document.getElementById('montant_loyer');
+    const depotGarantieInput = document.getElementById('depot_garantie');
+
+    function validateDates() {
+        const dateDebut = new Date(dateDebutInput.value);
+        const dateFin = new Date(dateFinInput.value);
+
+        if (dateFin && dateDebut && dateFin <= dateDebut) {
+            dateFinInput.setCustomValidity('La date de fin doit être postérieure à la date de début');
+        } else {
+            dateFinInput.setCustomValidity('');
+        }
+    }
+
+    function suggestDepotGarantie() {
+        const loyer = parseFloat(montantLoyerInput.value) || 0;
+        if (loyer > 0 && !depotGarantieInput.value) {
+            depotGarantieInput.value = loyer; // Suggère 1 mois de loyer
+        }
+    }
+
+    dateDebutInput.addEventListener('change', validateDates);
+    dateFinInput.addEventListener('change', validateDates);
+    montantLoyerInput.addEventListener('input', suggestDepotGarantie);
+
+    validateDates(); // Validation initiale
+});
+</script>
+{% endblock %}

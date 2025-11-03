@@ -1,0 +1,299 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un Revenu{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0">Modifier un Revenu</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ path('app_revenus_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations du revenu</h5>
+                </div>
+                <div class="card-body">
+                    <form id="revenuForm">
+                        <input type="hidden" id="revenuId" value="{{ revenu.id }}">
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="date_revenu" class="form-label">Date du revenu *</label>
+                                <input type="date" class="form-control" id="date_revenu" name="date_revenu" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="montant" class="form-label">Montant (€) *</label>
+                                <input type="number" class="form-control" id="montant" name="montant" step="0.01" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="libelle" class="form-label">Libellé *</label>
+                            <input type="text" class="form-control" id="libelle" name="libelle" placeholder="Ex: Loyer janvier 2024" required>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="categorie" class="form-label">Catégorie *</label>
+                                <select class="form-select" id="categorie" name="categorie" required>
+                                    <option value="">Sélectionner une catégorie</option>
+                                    <option value="loyer">Loyer</option>
+                                    <option value="charges">Charges</option>
+                                    <option value="autre">Autre</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="type_revenu" class="form-label">Type de revenu *</label>
+                                <select class="form-select" id="type_revenu" name="type_revenu" required>
+                                    <option value="">Sélectionner un type</option>
+                                    <option value="mensuel">Mensuel</option>
+                                    <option value="ponctuel">Ponctuel</option>
+                                    <option value="exceptionnel">Exceptionnel</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="bien_id" class="form-label">Bien concerné</label>
+                                <select class="form-select" id="bien_id" name="bien_id">
+                                    <option value="">Sélectionner un bien</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="locataire_id" class="form-label">Locataire</label>
+                                <select class="form-select" id="locataire_id" name="locataire_id">
+                                    <option value="">Sélectionner un locataire</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="statut" class="form-label">Statut *</label>
+                                <select class="form-select" id="statut" name="statut" required>
+                                    <option value="">Sélectionner un statut</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="encaisse">Encaissé</option>
+                                    <option value="retard">En retard</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mode_paiement" class="form-label">Mode de paiement</label>
+                                <select class="form-select" id="mode_paiement" name="mode_paiement">
+                                    <option value="">Sélectionner un mode</option>
+                                    <option value="virement">Virement bancaire</option>
+                                    <option value="cheque">Chèque</option>
+                                    <option value="especes">Espèces</option>
+                                    <option value="prelevement">Prélèvement automatique</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" placeholder="Notes ou commentaires supplémentaires..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="piece_jointe" class="form-label">Pièce jointe</label>
+                            <input type="file" class="form-control" id="piece_jointe" name="piece_jointe" accept=".pdf,.jpg,.jpeg,.png">
+                            <div class="form-text">Formats acceptés: PDF, JPG, PNG (max 5MB)</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('app_revenus_index') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Enregistrer les modifications
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Informations complémentaires</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Référence</label>
+                        <p class="form-control-plaintext" id="reference">REV-{{ revenu.id|default('0000') }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date de création</label>
+                        <p class="form-control-plaintext" id="date_creation">{{ revenu.dateCreation|default('Non définie') }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Dernière modification</label>
+                        <p class="form-control-plaintext" id="date_modification">{{ revenu.dateModification|default('Non définie') }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Actions rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="duplicateRevenu()">
+                            <i class="fas fa-copy"></i> Dupliquer
+                        </button>
+                        <button type="button" class="btn btn-outline-success" onclick="markAsPaid()">
+                            <i class="fas fa-check"></i> Marquer comme encaissé
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="deleteRevenu()">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger les données du revenu
+    loadRevenuData();
+
+    // Charger les listes déroulantes
+    loadBiens();
+    loadLocataires();
+
+    // Gérer la soumission du formulaire
+    document.getElementById('revenuForm').addEventListener('submit', handleSubmit);
+});
+
+function loadRevenuData() {
+    const revenuId = document.getElementById('revenuId').value;
+
+    // Simuler le chargement des données (remplacer par appel API réel)
+    const mockData = {
+        id: revenuId,
+        date_revenu: '2024-01-01',
+        montant: '1200.00',
+        libelle: 'Loyer janvier - Appartement T3',
+        categorie: 'loyer',
+        type_revenu: 'mensuel',
+        bien_id: '1',
+        locataire_id: '1',
+        statut: 'encaisse',
+        mode_paiement: 'virement',
+        description: 'Loyer mensuel pour janvier 2024',
+        dateCreation: '2024-01-01 10:00:00',
+        dateModification: '2024-01-01 10:00:00'
+    };
+
+    // Remplir le formulaire avec les données
+    Object.keys(mockData).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = mockData[key];
+        }
+    });
+}
+
+function loadBiens() {
+    // Simuler le chargement des biens (remplacer par appel API réel)
+    const biens = [
+        {id: '1', nom: 'Appartement T3 - Paris'},
+        {id: '2', nom: 'Studio Lyon'},
+        {id: '3', nom: 'Appartement T4 - Marseille'}
+    ];
+
+    const select = document.getElementById('bien_id');
+    biens.forEach(bien => {
+        const option = document.createElement('option');
+        option.value = bien.id;
+        option.textContent = bien.nom;
+        select.appendChild(option);
+    });
+}
+
+function loadLocataires() {
+    // Simuler le chargement des locataires (remplacer par appel API réel)
+    const locataires = [
+        {id: '1', nom: 'Dupont Jean'},
+        {id: '2', nom: 'Martin Sophie'},
+        {id: '3', nom: 'Bernard Pierre'}
+    ];
+
+    const select = document.getElementById('locataire_id');
+    locataires.forEach(locataire => {
+        const option = document.createElement('option');
+        option.value = locataire.id;
+        option.textContent = locataire.nom;
+        select.appendChild(option);
+    });
+}
+
+function handleSubmit(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+    const data = Object.fromEntries(formData.entries());
+
+    // Validation
+    if (!data.date_revenu || !data.montant || !data.libelle || !data.categorie || !data.type_revenu || !data.statut) {
+        alert('Veuillez remplir tous les champs obligatoires');
+        return;
+    }
+
+    // Simuler la sauvegarde (remplacer par appel API réel)
+    console.log('Données à sauvegarder:', data);
+
+    // Afficher un message de succès
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-success alert-dismissible fade show';
+    alertDiv.innerHTML = `
+        <i class="fas fa-check-circle"></i> Revenu modifié avec succès !
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    const card = document.querySelector('.card-body');
+    card.insertBefore(alertDiv, card.firstChild);
+
+    // Rediriger après 2 secondes
+    setTimeout(() => {
+        window.location.href = '/revenus';
+    }, 2000);
+}
+
+function duplicateRevenu() {
+    if (confirm('Voulez-vous dupliquer ce revenu ?')) {
+        // Logique de duplication
+        console.log('Duplication du revenu');
+    }
+}
+
+function markAsPaid() {
+    if (confirm('Marquer ce revenu comme encaissé ?')) {
+        document.getElementById('statut').value = 'encaisse';
+        handleSubmit(new Event('submit'));
+    }
+}
+
+function deleteRevenu() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce revenu ? Cette action est irréversible.')) {
+        // Logique de suppression
+        console.log('Suppression du revenu');
+        setTimeout(() => {
+            window.location.href = '/revenus';
+        }, 1000);
+    }
+}
+</script>
+{% endblock %}

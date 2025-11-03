@@ -1,0 +1,488 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Sites Immobiliers{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            margin-bottom: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .site-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .site-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header avec actions principales -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-building text-primary"></i>
+                Gestion des Sites Immobiliers
+            </h1>
+            <p class="text-muted mb-0">Gérez vos sites et affectez vos biens immobiliers</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ path('app_sites_new') }}" class="btn btn-primary action-btn">
+                <i class="fas fa-plus"></i> Nouveau Site
+            </a>
+            <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-download"></i> Exporter
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ path('app_sites_export_csv') }}">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a></li>
+                <li><a class="dropdown-item" href="{{ path('app_sites_export_pdf') }}">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a></li>
+            </ul>
+        </div>
+    </div>
+
+    {% if sites is empty %}
+        <!-- État vide -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-building fa-4x text-muted"></i>
+            </div>
+            <h4 class="text-muted">Aucun site enregistré</h4>
+            <p class="text-muted mb-4">Commencez par créer votre premier site immobilier</p>
+            <a href="{{ path('app_sites_new') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> Créer le premier site
+            </a>
+        </div>
+    {% else %}
+        <!-- Statistiques rapides -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-building fa-2x mb-2"></i>
+                        <h3 class="mb-1">{{ sites|length }}</h3>
+                        <p class="mb-0">Sites Total</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-home fa-2x mb-2"></i>
+                        <h3 class="mb-1">
+                            {% set totalBiens = 0 %}
+                            {% for site in sites %}
+                                {% set totalBiens = totalBiens + site.nombreBiens %}
+                            {% endfor %}
+                            {{ totalBiens }}
+                        </h3>
+                        <p class="mb-0">Biens Affectés</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-map-marker-alt fa-2x mb-2"></i>
+                        <h3 class="mb-1">
+                            {% set sitesAvecCoord = 0 %}
+                            {% for site in sites %}
+                                {% if site.latitude and site.longitude %}
+                                    {% set sitesAvecCoord = sitesAvecCoord + 1 %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ sitesAvecCoord }}
+                        </h3>
+                        <p class="mb-0">Sites Géolocalisés</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-area fa-2x mb-2"></i>
+                        <h3 class="mb-1">
+                            {% set surfaceTotale = 0 %}
+                            {% for site in sites %}
+                                {% if site.surfaceTotale %}
+                                    {% set surfaceTotale = surfaceTotale + site.surfaceTotale %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ surfaceTotale|number_format(0, ',', ' ') }}
+                        </h3>
+                        <p class="mb-0">m² Total</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte des sites -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map"></i> Localisation des Sites
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-filter"></i> Filtres de recherche
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Recherche</label>
+                        <input type="text" id="search" name="search" class="form-control"
+                               value="{{ app.request.query.get('search') }}"
+                               placeholder="Nom, adresse, description...">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="type_site" class="form-label">Type de site</label>
+                        <select id="type_site" name="type_site" class="form-select">
+                            <option value="">Tous</option>
+                            <option value="residentiel" {{ app.request.query.get('type_site') == 'residentiel' ? 'selected' : '' }}>Résidentiel</option>
+                            <option value="commercial" {{ app.request.query.get('type_site') == 'commercial' ? 'selected' : '' }}>Commercial</option>
+                            <option value="mixte" {{ app.request.query.get('type_site') == 'mixte' ? 'selected' : '' }}>Mixte</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="ville" class="form-label">Ville</label>
+                        <select id="ville" name="ville" class="form-select">
+                            <option value="">Toutes</option>
+                            {% for site in sites %}
+                                {% if site.ville %}
+                                    <option value="{{ site.ville }}" {{ app.request.query.get('ville') == site.ville ? 'selected' : '' }}>
+                                        {{ site.ville }}
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="sort" class="form-label">Trier par</label>
+                        <select id="sort" name="sort" class="form-select">
+                            <option value="nom" {{ app.request.query.get('sort') == 'nom' ? 'selected' : '' }}>Nom</option>
+                            <option value="nombreBiens" {{ app.request.query.get('sort') == 'nombreBiens' ? 'selected' : '' }}>Nombre de biens</option>
+                            <option value="surfaceTotale" {{ app.request.query.get('sort') == 'surfaceTotale' ? 'selected' : '' }}>Surface</option>
+                            <option value="createdAt" {{ app.request.query.get('sort') == 'createdAt' ? 'selected' : '' }}>Date de création</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Filtrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des sites -->
+        <div class="row">
+            {% for site in sites %}
+                <div class="col-lg-6 col-xl-4 mb-4">
+                    <div class="card site-card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <input type="checkbox" class="form-check-input site-checkbox me-2" value="{{ site.id }}">
+                                <h6 class="card-title mb-0">
+                                    <i class="fas fa-building text-primary"></i>
+                                    {{ site.nom }}
+                                </h6>
+                            </div>
+                            {% if site.typeSite %}
+                                <span class="badge bg-{{ site.typeSite == 'residentiel' ? 'success' : (site.typeSite == 'commercial' ? 'primary' : 'info') }}">
+                                    {{ site.typeSite|capitalize }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            {% if site.description %}
+                                <p class="text-muted small mb-3">{{ site.description|slice(0, 100) }}...</p>
+                            {% endif %}
+
+                            <!-- Informations du site -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                                        <small class="text-muted">
+                                            {% if site.ville %}
+                                                {{ site.ville }}
+                                                {% if site.codePostal %}({{ site.codePostal }}){% endif %}
+                                            {% else %}
+                                                Non renseigné
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-home text-muted me-2"></i>
+                                        <small class="text-muted">{{ site.nombreBiens }} bien(s)</small>
+                                    </div>
+                                </div>
+                                {% if site.surfaceTotale %}
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-expand-arrows-alt text-muted me-2"></i>
+                                            <small class="text-muted">{{ site.surfaceTotale|number_format(0, ',', ' ') }} m²</small>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {% if site.createdAt %}
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-calendar text-muted me-2"></i>
+                                            <small class="text-muted">Créé en {{ site.createdAt|date('Y') }}</small>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Barre de progression des biens -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Occupation</small>
+                                    <small class="text-muted">{{ site.nombreBiens }}/20</small>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-success"
+                                         style="width: {{ (site.nombreBiens / 20 * 100)|round }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="card-footer bg-transparent">
+                            <div class="btn-group w-100" role="group">
+                                <a href="{{ path('app_sites_show', {'id': site.id}) }}"
+                                   class="btn btn-outline-info btn-sm" title="Voir les détails">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_sites_edit', {'id': site.id}) }}"
+                                   class="btn btn-outline-warning btn-sm" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}"
+                                   class="btn btn-outline-primary btn-sm" title="Affecter des biens">
+                                    <i class="fas fa-home"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        data-bs-toggle="dropdown" title="Plus d'actions">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ path('app_sites_duplicate', {'id': site.id}) }}">
+                                            <i class="fas fa-copy"></i> Dupliquer
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ path('app_sites_export_single', {'id': site.id}) }}">
+                                            <i class="fas fa-download"></i> Exporter
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="post" action="{{ path('app_sites_delete', {'id': site.id}) }}"
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce site ?');"
+                                              style="display:inline;">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ site.id) }}">
+                                            <button class="dropdown-item text-danger">
+                                                <i class="fas fa-trash"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Actions en lot -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-tasks"></i> Actions en lot
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-outline-primary w-100" onclick="selectAllSites()">
+                            <i class="fas fa-check-square"></i> Sélectionner tout
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-outline-warning w-100" onclick="exportSelected()">
+                            <i class="fas fa-download"></i> Exporter sélection
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-outline-info w-100" onclick="updateSelected()">
+                            <i class="fas fa-edit"></i> Modifier en lot
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-outline-danger w-100" onclick="deleteSelected()">
+                            <i class="fas fa-trash"></i> Supprimer sélection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialisation de la carte
+        {% if sites is not empty %}
+            var map = L.map('map').setView([46.603354, 1.888334], 6); // Centre de la France
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var markers = [];
+            var markersGroup = L.featureGroup();
+
+            {% for site in sites %}
+                {% if site.latitude and site.longitude %}
+                    var marker = L.marker([{{ site.latitude }}, {{ site.longitude }}])
+                        .bindPopup(`
+                            <div class="popup-content">
+                                <h6><i class="fas fa-building"></i> {{ site.nom|e }}</h6>
+                                <p class="mb-1"><i class="fas fa-map-marker-alt"></i> {{ site.adresse|e }}</p>
+                                <p class="mb-1"><i class="fas fa-home"></i> {{ site.nombreBiens }} bien(s)</p>
+                                {% if site.typeSite %}
+                                    <span class="badge bg-primary">{{ site.typeSite|capitalize }}</span>
+                                {% endif %}
+                                <div class="mt-2">
+                                    <a href="{{ path('app_sites_show', {'id': site.id}) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                    <a href="{{ path('app_sites_manage_biens', {'id': site.id}) }}" class="btn btn-sm btn-success">
+                                        <i class="fas fa-home"></i> Biens
+                                    </a>
+                                </div>
+                            </div>
+                        `);
+
+                    markersGroup.addLayer(marker);
+                    markers.push(marker);
+                {% endif %}
+            {% endfor %}
+
+            markersGroup.addTo(map);
+
+            if (markers.length > 0) {
+                map.fitBounds(markersGroup.getBounds().pad(0.1));
+            }
+        {% endif %}
+
+        // Fonctions pour les actions en lot
+        function selectAllSites() {
+            const checkboxes = document.querySelectorAll('.site-checkbox');
+            checkboxes.forEach(cb => cb.checked = true);
+        }
+
+        function exportSelected() {
+            const selected = getSelectedSites();
+            if (selected.length === 0) {
+                alert('Veuillez sélectionner au moins un site');
+                return;
+            }
+            // Logique d'export
+            console.log('Export des sites:', selected);
+        }
+
+        function updateSelected() {
+            const selected = getSelectedSites();
+            if (selected.length === 0) {
+                alert('Veuillez sélectionner au moins un site');
+                return;
+            }
+            // Logique de modification en lot
+            console.log('Modification des sites:', selected);
+        }
+
+        function deleteSelected() {
+            const selected = getSelectedSites();
+            if (selected.length === 0) {
+                alert('Veuillez sélectionner au moins un site');
+                return;
+            }
+            if (confirm(`Êtes-vous sûr de vouloir supprimer ${selected.length} site(s) ?`)) {
+                // Logique de suppression
+                console.log('Suppression des sites:', selected);
+            }
+        }
+
+        function getSelectedSites() {
+            const checkboxes = document.querySelectorAll('.site-checkbox:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        // Animation au scroll
+        window.addEventListener('scroll', function() {
+            const cards = document.querySelectorAll('.site-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Initialisation des animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.site-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+{% endblock %}
